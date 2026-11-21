@@ -248,6 +248,18 @@
   .langs { display:flex; justify-content:center; gap:14px; margin-top:10px; pointer-events:auto; font-size:12px; }
   .langs a { color:rgba(255,255,255,.55); text-decoration:none; padding:2px 4px; }
   .langs a.cur { color:#fff; border-bottom:1px solid var(--cyan); }
+  .setCard h2 { margin-bottom:6px; }
+  .setRow { display:flex; align-items:center; gap:14px; padding:14px 2px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .setRow:last-child { border-bottom:0; }
+  .setRow > div:first-child { flex:1; } .setRow b { display:block; font-size:15px; } .setRow span { font-size:12px; opacity:.65; }
+  .setRow input { position:absolute; opacity:0; pointer-events:none; }
+  .sw2 { flex:none; width:46px; height:26px; border-radius:13px; background:rgba(255,255,255,.18); position:relative; transition:background .2s; }
+  .sw2::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; }
+  .setRow input:checked + .sw2 { background:var(--cyan); } .setRow input:checked + .sw2::after { transform:translateX(20px); }
+  .setRow input:focus-visible + .sw2 { outline:2px solid #fff; outline-offset:2px; }
+  .seg { flex:none; display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+  .seg button { font:700 12px inherit; font-family:inherit; color:#fff; background:transparent; border:0; padding:8px 12px; cursor:pointer; }
+  .seg button.on { background:var(--cyan); color:#0b0b14; }
   #err { position:fixed; inset:0; display:none; align-items:center; justify-content:center; text-align:center; padding:24px; background:#0b0b14; z-index:9; }
 </style>
 </head>
@@ -293,6 +305,7 @@
       <button class="lbtn" type="button" id="aboutBtn">About</button>
       <a class="lbtn" href="en/guide.html">Guide</a>
       <button class="lbtn" type="button" id="achvBtn">Achievements</button>
+      <button class="lbtn" type="button" id="setBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
     </div>
     <div class="fine">Unofficial fan game · near misses, ramp jumps and air rolls all score points</div>
     <nav class="langs" aria-label="Language"><a href="./" hreflang="zh-Hant" data-l="zh">中文</a><a href="en/" hreflang="en" data-l="en">English</a><a href="ja/" hreflang="ja" data-l="ja">日本語</a></nav>
@@ -300,7 +313,8 @@
 </div>
 
 <div class="screen center hidden" id="pauseScreen">
-  <div class="card"><h2 style="color:#fff">PAUSED</h2><p class="reason">Paused</p><button class="btn" id="resumeBtn">Resume</button></div>
+  <div class="card"><h2 style="color:#fff">PAUSED</h2><p class="reason">Paused</p><button class="btn" id="resumeBtn">Resume</button>
+    <div class="links"><button class="lbtn" type="button" id="setBtn2"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button><button class="lbtn" type="button" id="menuBtn">Main menu</button></div></div>
 </div>
 
 <div class="screen center hidden" id="overScreen">
@@ -370,6 +384,18 @@
   </article>
 </div>
 <noscript><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0b14;padding:24px;text-align:center">Roadster Rush is a free 3D browser racing game. Please enable JavaScript to play.</div></noscript>
+<div class="screen center hidden" id="settings" role="dialog" aria-labelledby="setTitle">
+  <div class="card aboutCard setCard">
+    <button class="ibtn closeAbout" id="setClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <h2 id="setTitle">Settings</h2>
+    <div class="setRow"><div><b>Controls</b><span>Lane switch: one tap moves exactly one lane</span></div>
+      <div class="seg" role="radiogroup"><button type="button" data-ctl="free" role="radio">Free steer</button><button type="button" data-ctl="lane" role="radio">Lane switch</button></div></div>
+    <label class="setRow"><div><b>Music</b><span>Synthwave soundtrack</span></div><input type="checkbox" id="setMusic"><i class="sw2"></i></label>
+    <label class="setRow"><div><b>Sound effects</b><span>Engine, wind and stunt sounds</span></div><input type="checkbox" id="setSfx"><i class="sw2"></i></label>
+    <label class="setRow"><div><b>Screen shake & flashes</b><span>Turn off if you get motion sick</span></div><input type="checkbox" id="setShake"><i class="sw2"></i></label>
+    <label class="setRow"><div><b>Vibration</b><span>On near misses, landings and crashes</span></div><input type="checkbox" id="setHaptics"><i class="sw2"></i></label>
+  </div>
+</div>
 <div class="screen center hidden" id="achv" role="dialog" aria-labelledby="achvTitle">
   <div class="card aboutCard">
     <button class="ibtn closeAbout" id="achvClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
@@ -1124,6 +1150,7 @@ function clearWorld() {
 // ================= state =================
 let state = 'loading';
 let ps = 0, lat = 0, latV = 0, y = 0, vy = 0, speed = 0, roll = 0, air = false, airTime = 0, onRamp = null;
+let laneTarget = 1, prevSteer = 0;
 let jet = 100, jetting = false, flight = false, jetLock = false, sbWarned = false, nextWrong = 0, sbDodged = 0;
 let boost = 60, boosting = false, score = 0, combo = 0, comboT = 0, nearCount = 0, topSpeed = 0, startS = 0;
 let shake = 0, timeScale = 1, crashT = 0, crashReason = '', nextRamp = 0, nextPad = 0, scrapeT = 0, cdT = 0, menuT = 0;
@@ -1135,7 +1162,7 @@ let camLat = 0, camY = 2.6;
 
 function resetRun() {
   clearWorld();
-  ps = 0; lat = laneX(1); latV = 0; y = 0; vy = 0; speed = 0; roll = 0; air = false; airTime = 0; onRamp = null;
+  ps = 0; lat = laneX(1); latV = 0; laneTarget = 1; prevSteer = 0; y = 0; vy = 0; speed = 0; roll = 0; air = false; airTime = 0; onRamp = null;
   jet = 100; jetting = false; flight = false; jetLock = false; sbWarned = false; nextWrong = 0; sbDodged = 0;
   removeIntroMesh(); player.rotation.set(0, 0, 0); player.userData.shadow.visible = true;
   resetTOD();
@@ -1158,7 +1185,7 @@ function popup(text, sub, cls = '') {
 }
 function addScore(pts) { score += pts * Math.max(1, combo); }
 function bumpCombo() { combo = combo ? combo + 1 : 1; comboT = 4; if (combo >= 5) unlock('combo5'); }
-function flash(a) { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; }); }
+function flash(a) { if (!SET.shake) return; const f = $('flash'); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; }); }
 function updateHUD() {
   hud.score.textContent = Math.floor(score).toLocaleString();
   hud.dist.firstChild.nodeValue = Math.floor(Math.max(0, ps - startS)).toLocaleString();
@@ -1172,6 +1199,12 @@ function updateHUD() {
   hud.jet.classList.toggle('active', jetting);
   hud.jet.classList.toggle('empty', jet < 1);
 }
+
+// ================= settings =================
+const SET = { music: true, sfx: true, shake: true, haptics: true, control: 'free' };
+try { Object.assign(SET, JSON.parse(localStorage.getItem('roadster-rush-settings') || '{}')); } catch (e) {}
+function saveSettings() { try { localStorage.setItem('roadster-rush-settings', JSON.stringify(SET)); } catch (e) {} }
+const sfxOff = () => muted || !SET.sfx;
 
 // ================= audio =================
 let AC = null, oscA, oscB, motorG, windG, jetG, noiseBuf, muted = false;
@@ -1238,10 +1271,10 @@ function updateAudio() {
   if (!AC) return;
   if (music) {
     const playing = state === 'play' || state === 'countdown' || state === 'intro' || state === 'crashed';
-    music.out.gain.setTargetAtTime(muted || state === 'pause' ? 0 : playing ? 0.075 : 0.035, AC.currentTime, 0.4);
-    if (!muted && state !== 'pause') scheduleMusic(); else music.next = AC.currentTime + 0.1;
+    music.out.gain.setTargetAtTime(muted || !SET.music || state === 'pause' ? 0 : playing ? 0.075 : 0.035, AC.currentTime, 0.4);
+    if (!muted && SET.music && state !== 'pause') scheduleMusic(); else music.next = AC.currentTime + 0.1;
   }
-  const t = AC.currentTime, p = speed / 110, live = !muted && (state === 'play' || state === 'countdown' || state === 'intro');
+  const t = AC.currentTime, p = speed / 110, live = !sfxOff() && (state === 'play' || state === 'countdown' || state === 'intro');
   oscA.frequency.setTargetAtTime(40 + p * 170, t, 0.05);
   oscB.frequency.setTargetAtTime(160 + p * 900 * (boosting ? 1.3 : 1), t, 0.05);
   motorG.gain.setTargetAtTime(live ? 0.012 + p * 0.03 : 0, t, 0.1);
@@ -1249,14 +1282,14 @@ function updateAudio() {
   jetG.gain.setTargetAtTime(live && jetting ? 0.13 : 0, t, 0.06);
 }
 function noise(dur, freq, vol, type = 'bandpass', sweep) {
-  if (!AC || muted) return;
+  if (!AC || sfxOff()) return;
   const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime;
   s.buffer = noiseBuf; f.type = type; f.frequency.setValueAtTime(freq, t); if (sweep) f.frequency.exponentialRampToValueAtTime(sweep, t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t); s.stop(t + dur + 0.05);
 }
 function tone(freq, start, dur, type = 'triangle', vol = 0.08, to) {
-  if (!AC || muted) return;
+  if (!AC || sfxOff()) return;
   const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + start;
   o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -1278,7 +1311,7 @@ const sfx = {
 
 // ================= flow =================
 function show(id, on) { $(id).classList.toggle('hidden', !on); }
-function buzz(p) { if (isTouch && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
+function buzz(p) { if (SET.haptics && isTouch && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
 
 // ----- achievements -----
 const ACHV = [
@@ -1388,6 +1421,7 @@ function updateIntro(dt) {
 }
 function finishIntro() {
   introDone = true; state = 'play'; startS = ps; air = false; roll = 0; vy = 0; introRoll = 0; playTime = 0; hintIdx = 0;
+  laneTarget = laneOf(lat); prevSteer = 0;
   player.rotation.set(0, yawAt(ps), 0); player.userData.shadow.visible = true;
   $('skipHint').style.display = 'none'; $('hud').classList.add('on');
   showCount('GO!'); sfx.beep(true);
@@ -1409,11 +1443,20 @@ function startRun() {
   $('hud').classList.add('on');
   showCount('3'); sfx.beep(false);
 }
+let resumeT = 0;
 function pause(on) {
-  if (on && state !== 'play') return;
+  if (on && state !== 'play' && state !== 'resume') return;
   if (!on && state !== 'pause') return;
-  state = on ? 'pause' : 'play'; show('pauseScreen', on);
+  show('pauseScreen', on); show('settings', false);
   for (const k in keys) keys[k] = false;
+  if (on) { state = 'pause'; $('countdown').innerHTML = ''; }
+  else { state = 'resume'; resumeT = 1.5; showCount('3'); sfx.beep(false); }   // short 3-2-1 so you're not thrown back into traffic
+}
+function goMenu() {
+  show('pauseScreen', false); show('settings', false); show('overScreen', false);
+  $('hud').classList.remove('on'); $('countdown').innerHTML = ''; $('hint').classList.remove('on');
+  resetRun(); clearWorld(); placePlayer(0);
+  state = 'menu'; show('menu', true); renderPaints(); updateBestTxt();
 }
 const SPK_ON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>', SPK_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>';
 function setMute(m) { muted = m; $('muteBtn').innerHTML = m ? SPK_OFF : SPK_ON; try { localStorage.setItem('roadster-rush-mute', m ? '1' : '0'); } catch (e) {} }
@@ -1492,8 +1535,15 @@ function updatePlay(dt) {
   const prevS = ps;
   ps += speed * dt;
 
-  if (!air) latV = damp(latV, steerIn * (7.5 + speed * 0.065), steerIn ? 7 : 9, dt);
+  if (SET.control === 'lane' && (!air || jetting)) {
+    // lane-switch mode: each press moves exactly one lane, then the car settles on the lane centre
+    if (steerIn && steerIn !== prevSteer) laneTarget = clamp(laneOf(lat) + steerIn, 0, LANES - 1);
+    const maxV = air ? 9 : 7.5 + speed * 0.065;
+    latV = damp(latV, clamp((laneX(laneTarget) - lat) * 5, -maxV, maxV), 10, dt);
+  }
+  else if (!air) latV = damp(latV, steerIn * (7.5 + speed * 0.065), steerIn ? 7 : 9, dt);
   else if (jetting) latV = damp(latV, steerIn * 9, 4, dt); // thrust vectoring while hovering
+  prevSteer = steerIn;
   lat += latV * dt;
 
   // ramps
@@ -1558,6 +1608,7 @@ function updatePlay(dt) {
   }
 
   // barriers
+  if (SET.control === 'lane' && !steerIn && Math.abs(laneX(laneTarget) - lat) > LANE_W * 1.2) laneTarget = laneOf(lat);
   const lim = BARRIER - PW / 2 - 0.1;
   if (Math.abs(lat) > lim && y < 1.0) {
     const sd = Math.sign(lat); lat = sd * lim; latV = -sd * Math.abs(latV) * 0.25;
@@ -1578,7 +1629,7 @@ function updatePlay(dt) {
   for (const c of traffic) {
     if (c.crashed) continue;
     const ds = c.s - ps, dl = Math.abs(c.lat - lat);
-    if (Math.abs(ds) < (PL + c.len) / 2 - 0.25 && dl < (PW + c.wid) / 2 - 0.15 && y < c.h - 0.25) { crash('You hit a car!', c); return; }
+    if (Math.abs(ds) < (PL + c.len) / 2 - 0.4 && dl < (PW + c.wid) / 2 - 0.32 && y < c.h - 0.25) { crash('You hit a car!', c); return; }
     if (!c.passed && ps - PL / 2 > c.s + c.len / 2) {
       c.passed = true;
       const gap = dl - (PW + c.wid) / 2;
@@ -1796,9 +1847,10 @@ function updateCamera(dt, real) {
     camera.rotateZ(-latV * 0.0035);
   }
   // high-speed road buzz
-  if (state === 'play' && speed > 60) { const b = (speed - 60) / 80 * (air ? 0.2 : 1); camera.position.x += rnd(-1, 1) * b * 0.035; camera.position.y += rnd(-1, 1) * b * 0.03; }
+  if (SET.shake && state === 'play' && speed > 60) { const b = (speed - 60) / 80 * (air ? 0.2 : 1); camera.position.x += rnd(-1, 1) * b * 0.035; camera.position.y += rnd(-1, 1) * b * 0.03; }
   if (shake > 0) {
-    camera.position.x += rnd(-1, 1) * shake * 0.12; camera.position.y += rnd(-1, 1) * shake * 0.1;
+    const sk = SET.shake ? shake : 0;
+    camera.position.x += rnd(-1, 1) * sk * 0.12; camera.position.y += rnd(-1, 1) * sk * 0.1;
     shake = Math.max(0, shake - real * 2.2);
   }
   const baseFov = portrait ? 74 : 60;
@@ -1866,7 +1918,7 @@ function applyTOD(t) {
   if (level !== todEnvLevel) { todEnvLevel = level; regenEnv(); }
 }
 function updateTOD(real) {
-  const target = (state === 'play' || state === 'crashed' || state === 'over' || state === 'pause') ? clamp((ps - startS - 2500) / 5000, 0, 1) : 0;
+  const target = (state === 'play' || state === 'crashed' || state === 'over' || state === 'pause' || state === 'resume') ? clamp((ps - startS - 2500) / 5000, 0, 1) : 0;
   const next = damp(tod, target, 0.6, real);
   if (Math.abs(next - tod) > 1e-4) { tod = next; applyTOD(tod); }
   if (state === 'play' && !nightShown && tod > 0.7) { nightShown = true; popup('NIGHT DRIVE', 'Night has fallen', 'cyan'); }
@@ -1907,9 +1959,13 @@ function simulate(real) {
       state = 'play'; showCount('GO!'); sfx.beep(true); speed = 28; startS = ps;
       setTimeout(() => { if ($('countdown').textContent === 'GO!') $('countdown').innerHTML = ''; }, 900);
     }
+  } else if (state === 'resume') {
+    const before = Math.ceil(resumeT / 0.5); resumeT -= real; const n = Math.ceil(resumeT / 0.5);
+    if (resumeT <= 0) { state = 'play'; showCount('GO!'); sfx.beep(true); setTimeout(() => { if ($('countdown').textContent === 'GO!') $('countdown').innerHTML = ''; }, 600); }
+    else if (n !== before) { showCount(String(n)); sfx.beep(false); }
   } else if (state === 'crashed') updateCrashed(dt, real);
 
-  if (state !== 'pause') {
+  if (state !== 'pause' && state !== 'resume') {
     if (state !== 'menu' && state !== 'loading') updateTraffic(dt);
     updateChunks(ps);
     placePlayer(dt);
@@ -1920,7 +1976,7 @@ function simulate(real) {
   updateTOD(real);
   skyCam.quaternion.copy(camera.quaternion);
   if (skyCam.fov !== camera.fov || skyCam.aspect !== camera.aspect) { skyCam.fov = camera.fov; skyCam.aspect = camera.aspect; skyCam.updateProjectionMatrix(); }
-  if (state === 'play' || state === 'crashed' || state === 'countdown') updateHUD();
+  if (state === 'play' || state === 'crashed' || state === 'countdown' || state === 'resume') updateHUD();
   updateAudio();
   if (autoQ.active && state === 'play') {
     autoQ.t += real; autoQ.n++;
@@ -1942,11 +1998,12 @@ addEventListener('keydown', e => {
   if (state === 'intro' && !e.repeat) { skipIntro(); return; }
   const k = KEYMAP[e.code];
   if (k) { keys[k] = true; e.preventDefault(); }
-  if (e.code === 'KeyP' || e.code === 'Escape') { if (state === 'play') pause(true); else if (state === 'pause') pause(false); }
+  if ((e.code === 'KeyP' || e.code === 'Escape') && $('settings').classList.contains('hidden')) { if (state === 'play') pause(true); else if (state === 'pause') pause(false); }
   if (e.code === 'KeyM') setMute(!muted);
+  if (e.code === 'Escape' && !$('settings').classList.contains('hidden')) { show('settings', false); return; }
   if (e.code === 'Escape' && !$('achv').classList.contains('hidden')) { show('achv', false); return; }
   if (e.code === 'Escape' && !$('about').classList.contains('hidden')) { show('about', false); return; }
-  if ((e.code === 'Enter' || (e.code === 'Space' && !e.repeat)) && (state === 'menu' || state === 'over') && $('about').classList.contains('hidden') && $('achv').classList.contains('hidden')) startRun();
+  if ((e.code === 'Enter' || (e.code === 'Space' && !e.repeat)) && (state === 'menu' || state === 'over') && $('about').classList.contains('hidden') && $('achv').classList.contains('hidden') && $('settings').classList.contains('hidden')) startRun();
 });
 addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -2099,13 +2156,25 @@ document.querySelectorAll('.share').forEach(b => b.addEventListener('click', () 
 $('startBtn').onclick = startRun;
 $('aboutBtn').onclick = () => show('about', true);
 $('achvBtn').onclick = () => show('achv', true);
+function renderSettings() {
+  $('setMusic').checked = SET.music; $('setSfx').checked = SET.sfx; $('setShake').checked = SET.shake; $('setHaptics').checked = SET.haptics;
+  document.querySelectorAll('.seg button').forEach(b => { const on = b.dataset.ctl === SET.control; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+}
+for (const [id, key] of [['setMusic', 'music'], ['setSfx', 'sfx'], ['setShake', 'shake'], ['setHaptics', 'haptics']])
+  $(id).addEventListener('change', e => { SET[key] = e.target.checked; saveSettings(); });
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { SET.control = b.dataset.ctl; laneTarget = laneOf(lat); saveSettings(); renderSettings(); });
+$('setBtn').onclick = $('setBtn2').onclick = () => { renderSettings(); show('settings', true); };
+$('setClose').onclick = () => show('settings', false);
+$('settings').addEventListener('click', e => { if (e.target.id === 'settings') show('settings', false); });
+$('menuBtn').onclick = goMenu;
+renderSettings();
 $('achvClose').onclick = () => show('achv', false);
 $('achv').addEventListener('click', e => { if (e.target.id === 'achv') show('achv', false); });
 $('aboutClose').onclick = () => show('about', false);
 $('about').addEventListener('click', e => { if (e.target.id === 'about') show('about', false); });
 $('againBtn').onclick = startRun;
 $('resumeBtn').onclick = () => pause(false);
-$('pauseBtn').onclick = () => { if (state === 'play') pause(true); else pause(false); };
+$('pauseBtn').onclick = () => { if (state === 'play' || state === 'resume') pause(true); else pause(false); };
 $('muteBtn').onclick = () => setMute(!muted);
 
 // ================= boot =================
