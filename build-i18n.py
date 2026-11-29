@@ -221,7 +221,7 @@ ABOUT = {
       <dt>It's laggy on my phone.</dt><dd>The game switches to smooth mode automatically on slower devices. You can also toggle HD / SD at the top right.</dd>
       <dt>Is this an official Tesla game?</dt><dd>No. It is an unofficial fan game, not affiliated with Tesla, Inc.</dd>
     </dl>
-    <p class="more">Want a higher score? Read the full <a href="en/guide.html">Roadster Rush guide: scoring, bad drivers and thruster tips</a>.<br>For more free tools, visit <a href="https://sectools.tw" target="_blank" rel="noopener">Sectools.tw</a>.</p>
+    <p class="more">Want a higher score? Read the full <a href="en/guide.html">Roadster Rush guide: scoring, bad drivers and thruster tips</a>.<br>For more free tools, visit <a href="https://sectools.tw/tools" target="_blank" rel="noopener">Sectools.tw</a>.</p>
 ''',
     'ja': '''
     <h2 id="aboutTitle">Roadster Rush について</h2>
@@ -257,7 +257,7 @@ ABOUT = {
       <dt>スマホで重いときは？</dt><dd>性能が低い端末では自動で軽量モードになります。右上の HD / SD でも切り替えられます。</dd>
       <dt>テスラ公式のゲームですか？</dt><dd>いいえ。非公式のファンゲームで、Tesla, Inc. とは関係ありません。</dd>
     </dl>
-    <p class="more">ハイスコアを狙うなら <a href="ja/guide.html">Roadster Rush 攻略ガイド：スコアの稼ぎ方・危険運転車・ジェット飛行</a> をどうぞ。<br>便利な無料ツールは <a href="https://sectools.tw" target="_blank" rel="noopener">Sectools.tw</a> へ。</p>
+    <p class="more">ハイスコアを狙うなら <a href="ja/guide.html">Roadster Rush 攻略ガイド：スコアの稼ぎ方・危険運転車・ジェット飛行</a> をどうぞ。<br>便利な無料ツールは <a href="https://sectools.tw/tools" target="_blank" rel="noopener">Sectools.tw</a> へ。</p>
 ''',
 }
 
