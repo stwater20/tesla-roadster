@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Roadster Rush 攻略：高分技巧、三寶應對與噴射飛行教學｜免費 3D 賽車網頁遊戲</title>
-<meta name="description" content="Roadster Rush 完整攻略：操作方式、NEAR MISS 與 COMBO 得分機制、噴射推進器飛行教學、三寶（切入、急煞、蛇行、逆向）應對方法、車色解鎖條件與成就列表。">
+<title>Roadster Rush 攻略｜60 秒衝刺、噴射飛行與連擊技巧</title>
+<meta name="description" content="光門怎麼連續得分？從第一道光門的位置、4 秒連擊到 JET 噴射時機，學會 Roadster Rush 手機與電腦操作，閃過三寶、解鎖車色。">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://tesla-roadster.sectools.tw/guide.html">
 <link rel="alternate" hreflang="zh-Hant" href="https://tesla-roadster.sectools.tw/guide.html">
@@ -18,9 +18,12 @@
 <meta property="og:site_name" content="Sectools.tw">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:url" content="https://tesla-roadster.sectools.tw/guide.html">
-<meta property="og:title" content="Roadster Rush 攻略：高分技巧、三寶應對與噴射飛行教學">
-<meta property="og:description" content="擦身超車、COMBO 連擊、噴射飛越車陣、閃過三寶與逆向車的完整高分攻略。">
-<meta property="og:image" content="https://tesla-roadster.sectools.tw/og.jpg">
+<meta property="og:title" content="Roadster Rush 攻略｜60 秒衝刺、噴射飛行與連擊技巧">
+<meta property="og:description" content="光門怎麼連續得分？從第一道光門的位置、4 秒連擊到 JET 噴射時機，學會 Roadster Rush 手機與電腦操作，閃過三寶、解鎖車色。">
+<meta property="og:image" content="https://tesla-roadster.sectools.tw/sprint.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Roadster Rush 白色電動跑車沿青色箭頭穿過 500 分光門">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,15 +34,15 @@
   "@graph": [
     {
       "@type": "Article",
-      "headline": "Roadster Rush 攻略：高分技巧、三寶應對與噴射飛行教學",
-      "image": "https://tesla-roadster.sectools.tw/og.jpg",
+      "headline": "Roadster Rush 攻略｜60 秒衝刺、噴射飛行與連擊技巧",
+      "image": "https://tesla-roadster.sectools.tw/sprint.jpg",
       "datePublished": "2026-10-26",
-      "dateModified": "2026-10-26",
+      "dateModified": "2026-12-16",
       "inLanguage": "zh-TW",
       "author": { "@type": "Organization", "name": "Sectools.tw", "url": "https://sectools.tw" },
       "publisher": { "@type": "Organization", "name": "Sectools.tw", "url": "https://sectools.tw" },
       "mainEntityOfPage": "https://tesla-roadster.sectools.tw/guide.html",
-      "about": { "@type": "VideoGame", "name": "Roadster Rush 極速電能狂飆", "url": "https://tesla-roadster.sectools.tw/" }
+      "about": { "@type": "VideoGame", "@id": "https://tesla-roadster.sectools.tw/#game", "name": "Roadster Rush 極速電能狂飆", "url": "https://tesla-roadster.sectools.tw/" }
     },
     {
       "@type": "BreadcrumbList",
@@ -57,8 +60,8 @@
 <header class="hero">
   <div class="wrap">
     <div class="crumb"><a href="/">Roadster Rush</a> › 攻略 · <a href="/en/guide.html" hreflang="en">English</a> · <a href="/ja/guide.html" hreflang="ja">日本語</a></div>
-    <h1>Roadster Rush 攻略：<br>高分技巧、三寶應對與噴射飛行教學</h1>
-    <p class="lead">從新手操作到衝破兩萬分，這篇整理所有得分機制與實戰技巧。看完直接上路驗收！</p>
+    <h1>Roadster Rush 攻略<br>60 秒衝刺、噴射飛行與連擊技巧</h1>
+    <p class="lead">想先練閃車就選無盡模式，想在一分鐘內拚高分就選 60 秒衝刺。這裡整理每招的分數、光門位置和飛行時機。</p>
     <a class="cta" href="/">立即開始遊戲 ›</a>
   </div>
 </header>
@@ -69,6 +72,7 @@
     <ol>
       <li><a href="#controls">基本操作</a></li>
       <li><a href="#scoring">得分機制</a></li>
+      <li><a href="#sprint">60 秒衝刺怎麼穿光門？</a></li>
       <li><a href="#tips">十個高分技巧</a></li>
       <li><a href="#jet">噴射推進器教學</a></li>
       <li><a href="#sanbao">三寶種類與應對</a></li>
@@ -101,17 +105,31 @@
     <tr><td>閃過逆向車</td><td>與迎面而來的逆向車擦身而過</td><td>500～900</td></tr>
     <tr><td>AIR／FLIGHT</td><td>跳台滯空或噴射飛行，依滯空秒數計分</td><td>每秒 350</td></tr>
     <tr><td>BARREL ROLL</td><td>飛躍跳台時在空中翻滾一圈</td><td>每圈 1,500</td></tr>
+    <tr><td>GATE</td><td>衝刺模式中貼地穿過青色光門</td><td>500</td></tr>
     <tr><td>JUMP OVER</td><td>從其他車輛正上方飛越</td><td>400</td></tr>
   </table>
   <p>COMBO 在 4 秒內沒有新特技就會歸零，撞到護欄也會立刻中斷。開 BOOST 時，距離分數還會多 50%。</p>
 
-  <h2 id="tips"><span>03</span>十個高分技巧</h2>
+  <h2 id="sprint"><span>03</span>60 秒衝刺怎麼穿光門？</h2>
+  <p>開局倒數不計時，看到 GO 才開始跑 60 秒。暫停和恢復倒數都不扣秒，撞車會提早結算。無盡與衝刺模式各存本機前五名，兩邊的最高分都能解鎖車色。</p>
+  <figure>
+    <img src="/sprint.jpg" width="1200" height="630" loading="lazy" alt="Roadster Rush 白色電動跑車沿青色箭頭穿過 500 分光門">
+    <figcaption>光門就在起跑車道，先沿箭頭直行，把 JET 留給下一波車流。</figcaption>
+  </figure>
+  <ol class="tips">
+    <li><strong>第一道在 160 公尺。</strong>保持起跑車道，對準青色箭頭。車身中心在光門內、離地高度不超過 2.2 公尺就能拿到 500 基礎分。開著 JET 從上方飛過會錯過光門。</li>
+    <li><strong>下一道在 460 公尺。</strong>光門每隔 300 公尺換到不同車道。時速 225 公里時，這段要跑 4.8 秒，比連擊時限長。看金色計時條，找機會擦身超車，或在空曠路段按 BOOST。</li>
+    <li><strong>算一段連擊。</strong>假設第一道光門拿 500 分，接著一般擦身超車拿 100 × 2，再穿門拿 500 × 3。每段間隔都小於 4 秒，三招合計就有 2,200 分，還沒算里程。</li>
+  </ol>
+  <p><a class="cta" href="/#sprint">挑戰 60 秒衝刺 ›</a></p>
+
+  <h2 id="tips"><span>04</span>十個高分技巧</h2>
   <ol class="tips">
     <li><strong>貼線超車：</strong>NEAR MISS 的判定距離約一公尺，盡量讓車身擦著別人的車邊過去，SUPER CLOSE 分數是兩倍半。</li>
     <li><strong>串連擊：</strong>連續擦身超車，倍數會一路疊上去。車流越密，越容易串出高倍數。</li>
     <li><strong>BOOST 留給長直線：</strong>BOOST 越開越快，但也越難閃車；看到前方車距拉開再開。</li>
     <li><strong>擦身補能量：</strong>每次擦身超車都會補 BOOST 電量和噴射燃料，越敢貼，資源越多。</li>
-    <li><strong>跳台必翻滾：</strong>一次 BARREL ROLL 就有 1,500 分，但落地前記得把車身轉正，否則會翻車。</li>
+    <li><strong>跳台必翻滾：</strong>一次 BARREL ROLL 就有 1,500 分，接近地面時會自動回正。歪斜著地會減速、獎勵減半，倒著落地仍會翻車。</li>
     <li><strong>藍色加速墊：</strong>壓過去立刻補 35% BOOST 並加速，適合銜接下一段連擊。</li>
     <li><strong>噴射救命：</strong>前方被車牆擋住時，按住 JET 直接從上方飛過去，還能拿 JUMP OVER。</li>
     <li><strong>不要黏護欄：</strong>擦護欄會減速、中斷連擊，比撞車划算，但很傷分數。</li>
@@ -119,7 +137,7 @@
     <li><strong>畫質選 SD：</strong>手機若覺得卡，右上角切到 SD 流暢模式，操作反應更準。</li>
   </ol>
 
-  <h2 id="jet"><span>04</span>噴射推進器教學</h2>
+  <h2 id="jet"><span>05</span>噴射推進器教學</h2>
   <p>噴射推進器致敬新一代 Roadster 的冷氣推進技術：按住 JET，車底四個噴嘴會噴出白色氣柱，讓跑車離地約 6 公尺懸浮飛行。</p>
   <h3>飛行時能做什麼</h3>
   <ul>
@@ -130,7 +148,7 @@
   <h3>燃料管理</h3>
   <p>燃料大約可以連續噴 3.5 秒，在地面時會慢慢回充，每次擦身超車再補 8%。燃料用光後要回充到 15% 才能再次啟動，所以別等到最後一刻才用。</p>
 
-  <h2 id="sanbao"><span>05</span>三寶種類與應對</h2>
+  <h2 id="sanbao"><span>06</span>三寶種類與應對</h2>
   <p>跑過 1 公里後，路上會開始出現頭頂紅色「三寶」標誌的車，越後面越多。三寶做出危險動作時會閃黃燈，給你反應時間。</p>
   <table>
     <tr><th>類型</th><th>出現距離</th><th>行為</th><th>應對方式</th></tr>
@@ -142,10 +160,10 @@
   </table>
   <p class="tip">閃過三寶的分數是一般車的兩倍。高手會刻意貼著三寶超車來衝分！</p>
 
-  <h2 id="difficulty"><span>06</span>難度曲線</h2>
+  <h2 id="difficulty"><span>07</span>難度曲線</h2>
   <p>遊戲會隨距離慢慢變難：開局約 11 台車、前 1 公里一定留有空車道；2 公里約 20 台，之後逐漸增加到 30 台以上。速度也會從約 223 km/h 逐步提升到 330 km/h，開 BOOST 時可以突破 450 km/h。</p>
 
-  <h2 id="unlocks"><span>07</span>車色解鎖與成就</h2>
+  <h2 id="unlocks"><span>08</span>車色解鎖與成就</h2>
   <table>
     <tr><th>車色</th><th>解鎖條件（最佳紀錄）</th></tr>
     <tr><td>珍珠白</td><td>預設</td></tr>
@@ -157,7 +175,7 @@
   </table>
   <p>另外還有 10 個成就等你解鎖，例如「三寶剋星」（單局閃過 10 台三寶）、「死裡逃生」（閃過逆向車）、「光速」（時速突破 400 km/h）。在開始畫面點「成就」就能查看進度。</p>
 
-  <h2 id="faq"><span>08</span>常見問題</h2>
+  <h2 id="faq"><span>09</span>常見問題</h2>
   <h3>Roadster Rush 要錢嗎？</h3>
   <p>完全免費，不需要註冊、不用下載 App。手機可以用瀏覽器的「加入主畫面」，像 App 一樣全螢幕遊玩。</p>
   <h3>畫面一片黑或顯示「3D 加速無法使用」？</h3>

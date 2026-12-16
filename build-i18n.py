@@ -9,7 +9,6 @@ The script swaps the <!--SEO--> head block and the <!--ABOUT--> intro panel whol
 then replaces every UI string listed in STRINGS. Each source string must still exist in
 index.html, so a renamed or reworded string fails loudly instead of silently staying Chinese.
 """
-import json
 import os
 import re
 import sys
@@ -27,19 +26,35 @@ STRINGS = [
     ('>點擊畫面或按任意鍵略過<', '>Tap or press any key to skip<', '>タップまたは任意のキーでスキップ<'),
     ('>成就解鎖<', '>ACHIEVEMENT<', '>実績解除<'),
     ('<span class="zh">極速電能狂飆</span>', '<span class="zh">ELECTRIC HYPERCAR RACING</span>', '<span class="zh">電動スーパーカー・レース</span>'),
-    ('<span><kbd>←</kbd><kbd>→</kbd>變換車道</span><span><kbd>↑</kbd>噴射飛行</span><span><kbd>Space</kbd>BOOST</span><span><kbd>↓</kbd>煞車</span><span>空中按 <kbd>←</kbd><kbd>→</kbd> 翻滾</span>',
-     '<span><kbd>←</kbd><kbd>→</kbd>Change lanes</span><span><kbd>↑</kbd>Thruster flight</span><span><kbd>Space</kbd>BOOST</span><span><kbd>↓</kbd>Brake</span><span><kbd>←</kbd><kbd>→</kbd> in the air to roll</span>',
-     '<span><kbd>←</kbd><kbd>→</kbd>車線変更</span><span><kbd>↑</kbd>ジェット飛行</span><span><kbd>Space</kbd>BOOST</span><span><kbd>↓</kbd>ブレーキ</span><span>空中で <kbd>←</kbd><kbd>→</kbd> 回転</span>'),
-    ('<span>按住螢幕左/右半邊轉向</span><span>JET 按鈕噴射飛行</span><span>BOOST 按鈕加速</span><span>空中轉向可翻滾</span>',
-     '<span>Hold left / right half to steer</span><span>JET button to fly</span><span>BOOST button to speed up</span><span>Steer in the air to roll</span>',
-     '<span>画面の左右を長押しで操作</span><span>JET ボタンで飛行</span><span>BOOST ボタンで加速</span><span>空中で操作すると回転</span>'),
+    ('西濱快速公路<small>', 'West Coast<small>', '西濱快速公路<small>'),
+    ('aria-label="成就"', 'aria-label="Achievements"', 'aria-label="実績"'),
+    ('aria-label="分享遊戲"', 'aria-label="Share game"', 'aria-label="ゲームをシェア"'),
+    ('aria-label="設定"', 'aria-label="Settings"', 'aria-label="設定"'),
+    ('>成就<', '>Achievements<', '>実績<'),
+    ('>設定<', '>Settings<', '>設定<'),
+    ('>免費 3D 網頁賽車遊戲，擦身超車、噴射飛越車陣。<', '>Fly over traffic in a free 3D highway racing game.<', '>ジェットで車列を飛び越える無料 3D レースゲーム。<'),
+    ('aria-label="遊戲模式"', 'aria-label="Game mode"', 'aria-label="ゲームモード"'),
+    ('>無盡模式<', '>Endless<', '>エンドレス<'),
+    ('>挑戰最遠距離<', '>Go the distance<', '>走行距離に挑戦<'),
+    ('>60 秒衝刺<', '>60s Sprint<', '>60 秒スプリント<'),
+    ('>穿越光門搶分<', '>Race through gates<', '>ゲートで得点<'),
+    ('>高分攻略<', '>Scoring guide<', '>攻略ガイド<'),
+    ('>玩法介紹 ', '>How to play ', '>遊び方 '),
+    ('>↑ 回到遊戲<', '>↑ Back to game<', '>↑ ゲームに戻る<'),
+    ('>完整遊戲攻略 →<', '>Full game guide →<', '>攻略ガイドを読む →<'),
+    ('>啟動疑難排解<', '>Loading help<', '>起動できないときは<'),
+    ('</kbd>轉向<', '</kbd>Steer<', '</kbd>ハンドル<'),
+    ('</kbd>噴射飛行<', '</kbd>Fly<', '</kbd>飛行<'),
+    ('</kbd>煞車<', '</kbd>Brake<', '</kbd>ブレーキ<'),
+    ('>按左右轉向<', '>Hold left or right to steer<', '>左右を長押しで操作<'),
+    ('>JET 飛行<', '>JET to fly<', '>JET で飛行<'),
+    ('>BOOST 加速<', '>BOOST for speed<', '>BOOST で加速<'),
+    ("'對準青色光門，貼地穿過 +500'", "'Drive through cyan gates for +500'", "'水色のゲートをくぐって +500'"),
+    ("'完成 60 秒衝刺！'", "'60-second sprint complete!'", "'60 秒スプリント完走！'"),
     ('>載入中…<', '>Loading…<', '>読み込み中…<'),
     ('>更多工具 Sectools.tw<', '>More tools: Sectools.tw<', '>便利ツール Sectools.tw<'),
     ('>分享遊戲<', '>Share<', '>シェア<'),
-    ('>遊戲介紹<', '>About<', '>ゲーム紹介<'),
-    ('>設定</button>', '>Settings</button>', '>設定</button>'),
     ('>回主選單<', '>Main menu<', '>メインメニュー<'),
-    ('<h2 id="setTitle">設定</h2>', '<h2 id="setTitle">Settings</h2>', '<h2 id="setTitle">設定</h2>'),
     ('<b>操控模式</b><span>車道切換：點一下剛好換一條車道</span>', '<b>Controls</b><span>Lane switch: one tap moves exactly one lane</span>', '<b>操作モード</b><span>車線切替：1回押すとちょうど1車線移動</span>'),
     ('>自由轉向<', '>Free steer<', '>フリー操作<'),
     ('>車道切換<', '>Lane switch<', '>車線切替<'),
@@ -47,9 +62,6 @@ STRINGS = [
     ('<b>音效</b><span>引擎、風切、特技音效</span>', '<b>Sound effects</b><span>Engine, wind and stunt sounds</span>', '<b>効果音</b><span>エンジン・風・技の音</span>'),
     ('<b>畫面震動與閃光</b><span>容易暈 3D 可以關閉</span>', '<b>Screen shake & flashes</b><span>Turn off if you get motion sick</span>', '<b>画面の揺れ・フラッシュ</b><span>3D 酔いしやすい方はオフに</span>'),
     ('<b>手機震動回饋</b><span>擦身、落地、撞車時震動</span>', '<b>Vibration</b><span>On near misses, landings and crashes</span>', '<b>バイブレーション</b><span>ニアミス・着地・衝突時に振動</span>'),
-    ('id="achvBtn">成就<', 'id="achvBtn">Achievements<', 'id="achvBtn">実績<'),
-    ('<a class="lbtn" href="guide.html">攻略</a>', '<a class="lbtn" href="en/guide.html">Guide</a>', '<a class="lbtn" href="ja/guide.html">攻略</a>'),
-    ('>非官方粉絲作品 · 擦身超車、飛躍跳台、空中翻滾都能加分<', '>Unofficial fan game · near misses, ramp jumps and air rolls all score points<', '>非公式ファンゲーム · ニアミス、ジャンプ、空中回転でスコアアップ<'),
     ('<p class="reason">暫停中</p><button class="btn" id="resumeBtn">繼續</button>', '<p class="reason">Paused</p><button class="btn" id="resumeBtn">Resume</button>', '<p class="reason">一時停止中</p><button class="btn" id="resumeBtn">再開</button>'),
     ('<p class="reason" id="reason">撞車了！</p>', '<p class="reason" id="reason">You crashed!</p>', '<p class="reason" id="reason">クラッシュ！</p>'),
     ('>SCORE 分數<', '>SCORE<', '>SCORE スコア<'),
@@ -64,7 +76,6 @@ STRINGS = [
      '<b>このゲーム、気に入りましたか？</b><span>Sectools.tw にはインストール不要の無料ツールがたくさんあります</span>'),
     ('>去逛逛 →<', '>Visit →<', '>見てみる →<'),
     ('>本機排行榜 TOP 5<', '>Your top 5 (this device)<', '>この端末の TOP 5<'),
-    ('<h2 id="achvTitle">成就</h2>', '<h2 id="achvTitle">Achievements</h2>', '<h2 id="achvTitle">実績</h2>'),
     ('>無法啟動 3D<', '>Unable to start 3D<', '>3D を起動できません<'),
     ('>重新載入<', '>Reload<', '>再読み込み<'),
     ('Roadster Rush 是一款免費 3D 網頁賽車遊戲，需要啟用 JavaScript 才能遊玩。', 'Roadster Rush is a free 3D browser racing game. Please enable JavaScript to play.', 'Roadster Rush は無料の 3D ブラウザレースゲームです。プレイするには JavaScript を有効にしてください。'),
@@ -110,7 +121,7 @@ STRINGS = [
     ("isTouch ? '右下 BOOST 全速衝刺' : '按 SPACE 啟動 BOOST 全速衝刺'", "isTouch ? 'BOOST (bottom right) for full speed' : 'Press SPACE to BOOST'", "isTouch ? '右下の BOOST で全開加速' : 'SPACE で BOOST 全開'"),
     ("'頭頂「三寶」的車特別危險，閃過分數加倍'", "'Cars tagged BAD DRIVER are dangerous — dodging them scores double'", "'「危険運転」の車は要注意、かわすとスコア2倍'"),
     # --- best / unlocks / reasons / popups ---
-    ("`最佳紀錄 ${best.toLocaleString()}`", "`Best ${best.toLocaleString()}`", "`ベスト ${best.toLocaleString()}`"),
+    ("`最佳紀錄 ${value.toLocaleString()}`", "`Best ${value.toLocaleString()}`", "`ベスト ${value.toLocaleString()}`"),
     ("'解鎖新車色：' + unlocked.map(p => p.name).join('、') + '！'", "'New paint unlocked: ' + unlocked.map(p => p.name).join(', ') + '!'", "'新しいカラー解除：' + unlocked.map(p => p.name).join('、') + '！'"),
     ("popup('NIGHT DRIVE', '夜幕降臨', 'cyan')", "popup('NIGHT DRIVE', 'Night has fallen', 'cyan')", "popup('NIGHT DRIVE', '夜になった', 'cyan')"),
     ("popup('THRUSTERS!', '噴射推進器啟動', 'cyan')", "popup('THRUSTERS!', 'Cold-gas thrusters engaged', 'cyan')", "popup('THRUSTERS!', 'ジェット噴射', 'cyan')"),
@@ -146,131 +157,74 @@ STRINGS = [
     ("g.fillText('你能超越嗎？ tesla-roadster.sectools.tw', W / 2, 1278)", "g.fillText('Can you beat it? tesla-roadster.sectools.tw', W / 2, 1278)", "g.fillText('この記録、超えられる？ tesla-roadster.sectools.tw', W / 2, 1278)"),
     ("g.fillText('更多免費工具 · Sectools.tw', W / 2, 1318)", "g.fillText('More free tools · Sectools.tw', W / 2, 1318)", "g.fillText('便利な無料ツール · Sectools.tw', W / 2, 1318)"),
     # --- share text ---
-    ("`我在 Roadster Rush 拿到 ${Math.floor(score).toLocaleString()} 分、跑了 ${((ps - startS) / 1000).toFixed(2)} km！你能超越嗎？🏎️⚡`",
-     "`I scored ${Math.floor(score).toLocaleString()} and drove ${((ps - startS) / 1000).toFixed(2)} km in Roadster Rush! Can you beat it? 🏎️⚡`",
-     "`Roadster Rush で ${Math.floor(score).toLocaleString()} 点、${((ps - startS) / 1000).toFixed(2)} km 走ったよ！超えられる？🏎️⚡`"),
+    ("`我在 Roadster Rush ${lastRun.mode}拿到 ${lastRun.score.toLocaleString()} 分，跑了 ${lastRun.dist.toFixed(2)} km！你能超越嗎？🏎️⚡`",
+     "`I scored ${lastRun.score.toLocaleString()} and drove ${lastRun.dist.toFixed(2)} km in Roadster Rush (${lastRun.mode})! Can you beat it? 🏎️⚡`",
+     "`Roadster Rush の${lastRun.mode}で ${lastRun.score.toLocaleString()} 点、${lastRun.dist.toFixed(2)} km 走ったよ！超えられる？🏎️⚡`"),
     ("'Roadster Rush 極速電能狂飆：開 Roadster 在夕陽海岸大橋上狂飆！🏎️⚡'", "'Roadster Rush: race an electric hypercar across a sunset ocean bridge! 🏎️⚡'", "'Roadster Rush：電動スーパーカーで夕暮れの海上橋を爆走！🏎️⚡'"),
-    ("sb.textContent = 'START 出發'", "sb.textContent = 'START'", "sb.textContent = 'START スタート'"),
+    ("$('startLabel').textContent = 'START 出發'", "$('startLabel').textContent = 'START'", "$('startLabel').textContent = 'START スタート'"),
 ]
 
 SEO = {
     'en': {
-        'title': 'Roadster Rush – Free 3D Electric Hypercar Racing Game in Your Browser',
-        'desc': 'Free 3D browser racing game. Drive a Tesla Roadster–inspired electric hypercar across a sunset ocean bridge: fly over traffic with cold-gas thrusters, chain near-miss combos, hit ramps and barrel rolls. No download — play on mobile or PC.',
-        'keywords': 'Roadster game, Tesla Roadster game, racing game, browser game, free online game, 3D racing game, mobile racing game, electric car game, endless racer, Roadster Rush',
-        'og_title': 'Roadster Rush – Electric Hypercar Racing 🏎️⚡',
-        'og_desc': 'Race across a sunset ocean bridge in 3D! Near misses, ramp jumps, barrel rolls and thruster flights. How far can you go? Free, no install.',
-        'og_alt': 'Roadster Rush gameplay: a white electric sports car on a sunset ocean bridge',
+        'title': 'Roadster Rush – Free 3D Highway Racing Game Online',
+        'desc': 'Race along Taiwan’s coast in a free 3D browser game. Fly over traffic, chain near misses or chase neon gates in a 60-second sprint. Play on mobile or PC.',
+        'og_alt': 'Roadster Rush gameplay with an electric sports car on a coastal bridge at sunset',
         'locale': 'en_US', 'in_lang': 'en', 'currency': 'USD', 'name': 'Roadster Rush',
-        'faq': [
-            ('Is Roadster Rush free?', 'Yes. It is completely free — open the page and play, no sign-up or download.'),
-            ('Can I play on my phone?', 'Yes. Hold the left or right half of the screen to steer, use JET (bottom left) to fly and BOOST (bottom right) to speed up. On PC use the arrow keys and Space.'),
-            ('How do I get a high score?', 'Pass cars closely for NEAR MISS points and chain them into combos. Ramp jumps, barrel rolls, thruster flights over traffic and dodging bad drivers all give big bonuses.'),
-            ('Is this an official Tesla game?', 'No. It is an unofficial fan game and is not affiliated with Tesla, Inc.'),
-        ],
     },
     'ja': {
-        'title': 'Roadster Rush｜無料3Dブラウザレースゲーム（電動スーパーカー）',
-        'desc': '無料で遊べる3Dブラウザレースゲーム。テスラ・ロードスター風の電動スーパーカーで夕暮れの海上橋を爆走！ジェット噴射で車列を飛び越え、ニアミスでコンボ、ジャンプ台でバレルロール。ダウンロード不要、スマホ・PCで今すぐプレイ。',
-        'keywords': 'ロードスター ゲーム,テスラ ゲーム,レースゲーム,ブラウザゲーム,無料ゲーム,3Dレースゲーム,スマホ レースゲーム,電気自動車 ゲーム,Roadster Rush',
-        'og_title': 'Roadster Rush – 電動スーパーカー・レース 🏎️⚡',
-        'og_desc': '夕暮れの海上橋を3Dで爆走！ニアミス、ジャンプ、バレルロール、ジェット飛行。どこまで走れる？無料・インストール不要。',
-        'og_alt': 'Roadster Rush のゲーム画面：夕暮れの海上橋を走る白い電動スポーツカー',
+        'title': 'Roadster Rush｜無料3Dレースゲーム・スマホとPCのブラウザで遊べる',
+        'desc': '台湾の西海岸を電動スポーツカーで駆け抜ける無料3Dブラウザレースゲーム。ジェットで車列を飛び越え、ニアミスでコンボをつなごう。エンドレスと光のゲートを狙う60秒スプリントの2モード。スマホ・PC対応、ダウンロード不要。',
+        'og_alt': '夕暮れの海上橋を走る電動スポーツカーと Roadster Rush のゲーム画面',
         'locale': 'ja_JP', 'in_lang': 'ja', 'currency': 'JPY', 'name': 'Roadster Rush',
-        'faq': [
-            ('Roadster Rush は無料ですか？', 'はい、完全無料です。登録もダウンロードも不要で、ページを開けばすぐ遊べます。'),
-            ('スマホで遊べますか？', 'はい。画面の左右を長押しで操作、左下の JET で飛行、右下の BOOST で加速します。PC は矢印キーとスペースキーで操作します。'),
-            ('ハイスコアのコツは？', '他の車スレスレで追い越す NEAR MISS をつなげてコンボ倍率を上げましょう。ジャンプ台、バレルロール、ジェット飛行での車越え、危険運転車の回避も高得点です。'),
-            ('テスラ公式のゲームですか？', 'いいえ。非公式のファンゲームで、Tesla, Inc. とは関係ありません。'),
-        ],
     },
 }
 
 ABOUT = {
     'en': '''
-    <h2 id="aboutTitle">About Roadster Rush</h2>
-    <p><strong>Roadster Rush</strong> is a free 3D racing game that runs in your browser. You drive a white electric hypercar (inspired by the Tesla Roadster) across an ocean bridge at sunset — dodging traffic, passing cars by inches and launching off ramps for the highest score. No app to install: it works on phones and computers.</p>
-    <h3>How to play</h3>
-    <ul>
-      <li><b>PC:</b> ← → (or A / D) to change lanes, Space or Shift to BOOST, ↑ / W to fire the thrusters, ↓ to brake, P to pause, M to mute.</li>
-      <li><b>Mobile:</b> hold the left or right half of the screen to steer. JET (bottom left) fires the thrusters, BOOST (bottom right) speeds you up. The car accelerates by itself.</li>
-      <li><b>Thrusters:</b> a nod to the new Roadster's cold-gas thrusters — hold to lift off and fly over whole lines of traffic, sliding left and right in the air. Fuel refills on the ground and with every near miss.</li>
-      <li><b>In the air:</b> after an orange ramp, press left / right to barrel roll. The car straightens itself just before touchdown.</li>
-    </ul>
-    <h3>Scoring tips</h3>
-    <ul>
-      <li><b>NEAR MISS:</b> pass other cars closely at speed. The closer, the more points (SUPER CLOSE) — and it refills BOOST.</li>
-      <li><b>COMBO:</b> chain stunts to build a multiplier that applies to every bonus. Scraping the barrier breaks it.</li>
-      <li><b>Ramp stunts:</b> air time, JUMP OVER and BARREL ROLL all pay big.</li>
-      <li><b>Bad drivers:</b> the farther you go, the more cars tagged BAD DRIVER appear — slowpokes in the fast lane, sudden cut-ins, brake checks, weaving and even wrong-way drivers. Dodging them scores double.</li>
-      <li><b>Boost pads:</b> drive over the blue arrows to refill BOOST instantly.</li>
-    </ul>
-    <h3>Features</h3>
-    <ul>
-      <li>Real-time 3D: sunset sky, reflective sea, palm-lined coast, city skyline and bloom lighting.</li>
-      <li>Day-to-night cycle: the sun sets as you drive until you're cruising under the stars with headlights on, backed by a procedurally generated synthwave soundtrack.</li>
-      <li>Opening stunt inspired by the 2026 Roadster reveal: a curling wall ramp and a 180° roll landing.</li>
-      <li>Smart traffic that changes lanes; difficulty and top speed rise gradually with distance.</li>
-      <li>Top speed around 330 km/h, over 450 km/h with BOOST, with speed lines and light trails.</li>
-      <li>Taiwanese highway scenery: freeway guide signs, speed-limit and speed-camera signs.</li>
-      <li>Unlockable paint colours, 10 achievements, a local top 5 and shareable score cards.</li>
-    </ul>
-    <h3>FAQ</h3>
+    <h2 id="aboutTitle">How to play Roadster Rush</h2>
+    <p>Drive a Tesla Roadster–inspired electric sports car from sunset into the night on a bridge inspired by Taiwan’s West Coast Expressway. This free 3D racing game runs in your phone or desktop browser with no download or sign-up.</p>
+    <h3>Endless or 60s Sprint?</h3>
+    <p><b>Endless</b> has no time limit. After the first kilometre, look for cars marked BAD DRIVER. They can cut in or brake without warning. Watch for oncoming traffic after 3 km.</p>
+    <p>In <b>60s Sprint</b>, the clock starts at GO. Drive through a cyan gate near ground level for 500 base points and a fresh combo timer. A crash ends your run early. Each mode saves its own top five scores. Paints and achievements carry across both. <a href="guide.html#sprint">Plan your first sprint</a>.</p>
+    <h3>Phone and keyboard controls</h3>
+    <p>The car accelerates automatically. On a phone, hold the left or right half to steer, JET at bottom left to fly and BOOST at bottom right to speed up. On a keyboard, steer with ← → or A and D, fly with ↑, boost with Space, brake with ↓ and pause with P. Choose Lane switch in Settings to move one lane per tap.</p>
+    <h3>How do combos work?</h3>
+    <p>Pass close to a car, fly directly over it or land a barrel roll. Chain another stunt before the gold bar runs out. Four seconds without a stunt or a scrape against the barrier ends your combo.</p>
+    <p><a href="guide.html#scoring">Stunt points</a> · <a href="guide.html#jet">Flight tips</a> · <a href="guide.html#unlocks">Paint unlocks</a></p>
+    <h3>Common questions</h3>
     <dl>
-      <dt>Is it free? Do I need an account?</dt><dd>Completely free, no account or download needed.</dd>
-      <dt>It's laggy on my phone.</dt><dd>The game switches to smooth mode automatically on slower devices. You can also toggle HD / SD at the top right.</dd>
-      <dt>Is this an official Tesla game?</dt><dd>No. It is an unofficial fan game, not affiliated with Tesla, Inc.</dd>
+      <dt>How can I reduce lag?</dt><dd>The game adjusts quality automatically. Tap HD at the top right to switch to SD, or turn off screen shake and flashes in Settings.</dd>
+      <dt>Where are my scores saved?</dt><dd>Only in this browser. Clearing site data also clears your records.</dd>
+      <dt>Is this an official Tesla game?</dt><dd>No. Roadster Rush is an unofficial fan game with no affiliation to Tesla, Inc.</dd>
     </dl>
-    <p class="more">Want a higher score? Read the full <a href="en/guide.html">Roadster Rush guide: scoring, bad drivers and thruster tips</a>.<br>For more free tools, visit <a href="https://sectools.tw/tools" target="_blank" rel="noopener">Sectools.tw</a>.</p>
 ''',
     'ja': '''
-    <h2 id="aboutTitle">Roadster Rush について</h2>
-    <p><strong>Roadster Rush</strong> はブラウザで遊べる無料の 3D レースゲームです。テスラ・ロードスター風の白い電動スーパーカーを操り、夕暮れの海上橋を疾走。車の流れをかわし、スレスレで追い越し、ジャンプ台から飛び出してハイスコアを狙いましょう。アプリのインストールは不要で、スマホでも PC でも遊べます。</p>
-    <h3>遊び方</h3>
-    <ul>
-      <li><b>PC：</b>← →（または A / D）で車線変更、Space か Shift で BOOST、↑ / W でジェット噴射、↓ でブレーキ、P で一時停止、M でミュート。</li>
-      <li><b>スマホ：</b>画面の左半分または右半分を長押しで操作。左下の JET でジェット噴射、右下の BOOST で加速。車は自動で加速します。</li>
-      <li><b>ジェット噴射：</b>新型ロードスターのコールドガス・スラスターへのオマージュ。長押しで車体が浮き上がり、車列をまるごと飛び越えられます。空中では左右に移動可能。燃料は地上で自動回復し、ニアミスでも補充されます。</li>
-      <li><b>空中：</b>オレンジのジャンプ台から飛んだら、左右でバレルロール。着地直前に車体は自動で水平に戻ります。</li>
-    </ul>
-    <h3>スコアのコツ</h3>
-    <ul>
-      <li><b>NEAR MISS：</b>高速で他の車スレスレを追い越すと加点。近いほど高得点（SUPER CLOSE）で、BOOST も回復します。</li>
-      <li><b>COMBO：</b>技を連続で決めると倍率が上がり、すべてのボーナスに掛かります。ガードレールに擦るとリセット。</li>
-      <li><b>ジャンプ台：</b>滞空時間、JUMP OVER（車越え）、BARREL ROLL は大量得点。</li>
-      <li><b>危険運転車：</b>走るほど「危険運転」マークの車が増えます。追い越し車線の低速車、急な割り込み、急ブレーキ、蛇行、さらには逆走車まで！かわすとスコア2倍です。</li>
-      <li><b>ブーストパッド：</b>路面の青い矢印を踏むと BOOST が即回復。</li>
-    </ul>
-    <h3>特徴</h3>
-    <ul>
-      <li>リアルタイム 3D：夕焼け空、反射する海、ヤシの木の海岸、街のスカイライン、ブルーム効果。</li>
-      <li>昼から夜へ：走るほど日が沈み、やがて星空の下をヘッドライトで疾走。リアルタイム生成のシンセウェイヴ BGM 付き。</li>
-      <li>2026 年のロードスター発表会を再現したオープニング：カールする壁ランプから 180° 回転して着地。</li>
-      <li>車線変更する賢い交通。距離に応じて難易度と最高速度が少しずつ上昇。</li>
-      <li>最高速度は約 330 km/h、BOOST で 450 km/h 超え。スピードラインと光の軌跡も。</li>
-      <li>台湾の高速道路の風景：国道の案内標識、速度制限や速度取締りの標識。</li>
-      <li>解除できるボディカラー、10 個の実績、端末内ランキング、スコア画像のシェア。</li>
-    </ul>
+    <h2 id="aboutTitle">Roadster Rush の遊び方</h2>
+    <p>台湾の西濱快速公路をモチーフにした海上橋が舞台の無料 3D レースゲームです。テスラ・ロードスター風の電動スポーツカーで、夕暮れから星空の下へ。登録もダウンロードも不要で、スマホや PC のブラウザですぐ遊べます。</p>
+    <h3>エンドレスと 60 秒スプリント</h3>
+    <p><b>エンドレス</b>には制限時間がありません。1 km を過ぎたら「危険運転」マークの車に注意。急な割り込みや急ブレーキに加え、3 km からは逆走車も現れます。</p>
+    <p><b>60 秒スプリント</b>では GO と同時に計測開始。地面に沿って水色のゲートをくぐると基本点 500 点が入り、コンボもつながります。クラッシュした時点で終了です。上位 5 件の記録はモード別で、ボディカラーと実績は共通です。<a href="guide.html#sprint">ゲートで稼ぐコツ</a></p>
+    <h3>スマホとキーボードの操作方法</h3>
+    <p>車は自動で加速します。スマホは画面の左右を長押しして操作し、左下の JET で飛行、右下の BOOST で加速。PC では ← → または A・D で操作し、↑ で飛行、スペースで加速、↓ でブレーキ、P で一時停止します。設定で「車線切替」を選ぶと 1 回押すごとに 1 車線ずつ移動できます。</p>
+    <h3>コンボをつなぐには？</h3>
+    <p>ニアミスや車の真上を飛び越えるジャンプ、空中回転を決めたら、金色のバーが消える前に次の技を決めましょう。4 秒経つか、ガードレールに擦るとコンボが切れます。</p>
+    <p><a href="guide.html#scoring">得点表</a> · <a href="guide.html#jet">飛行のコツ</a> · <a href="guide.html#unlocks">カラー解除条件</a></p>
     <h3>よくある質問</h3>
     <dl>
-      <dt>無料ですか？登録は必要？</dt><dd>完全無料で、登録もダウンロードも不要です。</dd>
-      <dt>スマホで重いときは？</dt><dd>性能が低い端末では自動で軽量モードになります。右上の HD / SD でも切り替えられます。</dd>
-      <dt>テスラ公式のゲームですか？</dt><dd>いいえ。非公式のファンゲームで、Tesla, Inc. とは関係ありません。</dd>
+      <dt>スマホで動作が重いときは？</dt><dd>画質は自動調整されます。右上の HD を押して SD に切り替えたり、設定で画面の揺れやフラッシュをオフにしたりできます。</dd>
+      <dt>記録はどこに保存されますか？</dt><dd>このブラウザ内に保存されます。サイトデータを消すと記録も消えます。</dd>
+      <dt>テスラの公式ゲームですか？</dt><dd>いいえ。Tesla, Inc. とは関係のない非公式ファンゲームです。</dd>
     </dl>
-    <p class="more">ハイスコアを狙うなら <a href="ja/guide.html">Roadster Rush 攻略ガイド：スコアの稼ぎ方・危険運転車・ジェット飛行</a> をどうぞ。<br>便利な無料ツールは <a href="https://sectools.tw/tools" target="_blank" rel="noopener">Sectools.tw</a> へ。</p>
 ''',
 }
+
 
 
 def seo_block(lang):
     d = SEO[lang]
     url = f'{SITE}/{lang}/'
-    faq = ',\n'.join(
-        '        ' + json.dumps({'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}}, ensure_ascii=False)
-        for q, a in d['faq'])
     return f'''<title>{d['title']}</title>
 <meta name="description" content="{d['desc']}">
-<meta name="keywords" content="{d['keywords']}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="Sectools.tw">
 <script type="application/ld+json">
@@ -278,29 +232,25 @@ def seo_block(lang):
   "@context": "https://schema.org",
   "@graph": [
     {{
-      "@type": "VideoGame",
+      "@type": ["VideoGame", "WebApplication"],
+      "@id": "{url}#game",
+      "subjectOf": {{ "@type": "Article", "url": "{url}guide.html" }},
       "name": "{d['name']}",
       "url": "{url}",
       "image": "{SITE}/og.jpg",
       "description": "{d['desc']}",
       "genre": ["Racing", "Arcade", "Endless runner"],
       "gamePlatform": ["Web browser", "Mobile", "Desktop"],
-      "applicationCategory": "Game",
+      "applicationCategory": "GameApplication",
       "operatingSystem": "Any",
       "inLanguage": "{d['in_lang']}",
       "isAccessibleForFree": true,
       "datePublished": "2026-10-29",
-      "dateModified": "2026-10-29",
-      "screenshot": "{SITE}/og.jpg",
-      "playMode": "SinglePlayer",
+      "dateModified": "2026-12-16",
+      "screenshot": "{SITE}/sprint.jpg",
+      "playMode": "https://schema.org/SinglePlayer",
       "offers": {{ "@type": "Offer", "price": "0", "priceCurrency": "{d['currency']}" }},
       "publisher": {{ "@type": "Organization", "name": "Sectools.tw", "url": "https://sectools.tw" }}
-    }},
-    {{
-      "@type": "FAQPage",
-      "mainEntity": [
-{faq}
-      ]
     }}
   ]
 }}
@@ -311,30 +261,31 @@ def seo_block(lang):
 <meta property="og:site_name" content="Sectools.tw">
 <meta property="og:locale" content="{d['locale']}">
 <meta property="og:url" content="{url}">
-<meta property="og:title" content="{d['og_title']}">
-<meta property="og:description" content="{d['og_desc']}">
+<meta property="og:title" content="{d['title']}">
+<meta property="og:description" content="{d['desc']}">
 <meta property="og:image" content="{SITE}/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{d['og_alt']}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{d['og_title']}">
-<meta name="twitter:description" content="{d['og_desc']}">
+<meta name="twitter:title" content="{d['title']}">
+<meta name="twitter:description" content="{d['desc']}">
 <meta name="twitter:image" content="{SITE}/og.jpg">'''
 
 
 def build(src, lang):
     col = {'en': 1, 'ja': 2}[lang]
     out = src.replace('<html lang="zh-Hant">', f'<html lang="{lang}">', 1)
-    # every asset and link in the page is relative to the site root
-    out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="../">', 1)
+    # Keep fragment links and guide links local to the current language.
+    out = out.replace('href="./"', 'href="../"')
+    for path in ('icon.svg', 'apple-touch-icon.png', 'manifest.webmanifest', 'en/', 'ja/'):
+        out = out.replace(f'href="{path}"', f'href="../{path}"')
     out = re.sub(r'<!--SEO:START-->.*?<!--SEO:END-->', lambda m: seo_block(lang), out, count=1, flags=re.S)
     out = re.sub(r'<!--ABOUT:START-->.*?<!--ABOUT:END-->', lambda m: ABOUT[lang], out, count=1, flags=re.S)
     for row in sorted(STRINGS, key=lambda r: -len(r[0])):
         zh = row[0]
         assert zh in out, f'[{lang}] source string not found (was it reworded in index.html?): {zh[:70]}'
         out = out.replace(zh, row[col])
-    out = out.replace("'https://tesla-roadster.sectools.tw/'", f"'https://tesla-roadster.sectools.tw/{lang}/'")
     if lang == 'ja':
         out = out.replace('family=Russo+One&family=Noto+Sans+TC', 'family=Russo+One&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+TC')
         out = out.replace('"Noto Sans TC","PingFang TC"', '"Noto Sans JP","Hiragino Sans","Noto Sans TC","PingFang TC"')
