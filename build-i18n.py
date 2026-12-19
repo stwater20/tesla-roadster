@@ -18,7 +18,7 @@ SITE = 'https://tesla-roadster.sectools.tw'
 
 # (Chinese source, English, Japanese). Longer strings are applied first.
 STRINGS = [
-    ('贊助一杯咖啡', 'Sponsor a coffee', 'コーヒー1杯で応援'),
+    ('小額贊助', 'Donate', '少額で応援'),
     # --- static HTML ---
     ('title="畫質切換"', 'title="Graphics quality"', 'title="画質切替"'),
     ('title="靜音 (M)" aria-label="靜音"', 'title="Mute (M)" aria-label="Mute"', 'title="ミュート (M)" aria-label="ミュート"'),
