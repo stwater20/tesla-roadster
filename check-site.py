@@ -1,4 +1,4 @@
-"""Check the six static pages, generated translations and sitemap offline."""
+"""Check the nine static pages, generated translations and sitemap offline."""
 import json
 import re
 import runpy
@@ -34,13 +34,13 @@ class Page(HTMLParser):
 def check():
     sitemap = ET.parse(ROOT / 'sitemap.xml').getroot()
     entries = {node.findtext('{*}loc'): node for node in sitemap}
-    assert len(entries) == len(sitemap) == 6
+    assert len(entries) == len(sitemap) == 9
     source = (ROOT / 'index.html').read_text(encoding='utf-8')
     pages = {}
     for lang, prefix in LOCALES.items():
         if lang == 'x-default':
             continue
-        for suffix in ('', 'guide.html'):
+        for suffix in ('', 'guide.html', 'chill.html'):
             url = SITE + prefix + suffix
             html = (ROOT / prefix / (suffix or 'index.html')).read_text(encoding='utf-8')
             if prefix and not suffix:
@@ -72,8 +72,8 @@ def check():
                 continue
             path, _, fragment = dest.partition('#')
             assert path in pages, (url, dest)
-            if fragment == 'sprint' and path.endswith('/'):
-                fragment = 'sprintBtn'  # mode selector handled by the game
+            if fragment in ('sprint', 'chill') and path.endswith('/'):
+                fragment += 'Btn'  # mode selector handled by the game
             assert not fragment or fragment in pages[path].ids, (url, dest)
     print(f'Passed checks for {len(pages)} pages and sitemap.xml')
 

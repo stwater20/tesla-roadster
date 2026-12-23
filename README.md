@@ -1,6 +1,6 @@
 # Roadster Rush 極速電能狂飆 🏎️⚡
 
-免費 3D 網頁賽車遊戲。在台 61 線西濱快速公路風格的海岸大橋上，駕駛電動超跑擦身超車、噴射飛行，挑戰無盡模式或 60 秒衝刺。
+免費 3D 網頁賽車遊戲。在台 61 線西濱快速公路風格的海岸大橋上，駕駛電動超跑擦身超車、噴射飛行，挑戰無盡模式或 60 秒衝刺，也能切到休閒兜風，掛著看風景。
 
 **▶ 立即遊玩：<https://tesla-roadster.sectools.tw/>**　｜　📖 [完整攻略](https://tesla-roadster.sectools.tw/guide.html)
 
@@ -12,7 +12,8 @@
 
 - **無盡模式**沒有時間限制。跑過 1 公里開始遇到三寶，3 公里後留意逆向車。
 - **[60 秒衝刺](https://tesla-roadster.sectools.tw/#sprint)** 從 GO 計時，暫停與恢復倒數不扣秒。第一道光門在 160 公尺，之後每 300 公尺換一條車道。穿門拿 500 基礎分並延續連擊。撞車會提早結算。
-- 兩種模式的最高分與前五名分開存在目前瀏覽器，原有紀錄保留在無盡模式。車色和成就共用。
+- **[休閒兜風](https://tesla-roadster.sectools.tw/#chill)** 由車子自動駕駛，沒有分數和撞車。六種鏡頭（C）、日夜循環（T）、全螢幕（F），拖曳可環繞車子。詳見[介紹頁](https://tesla-roadster.sectools.tw/chill.html)。
+- 無盡與衝刺的最高分與前五名分開存在目前瀏覽器，原有紀錄保留在無盡模式。車色和成就共用。
 
 ## 玩法
 
@@ -57,7 +58,7 @@ python3 build-i18n.py
 python3 check-site.py
 ```
 
-新增或改寫介面文字時，要同步更新 `build-i18n.py` 裡的 `STRINGS` 翻譯表；找不到原文時腳本會直接報錯，避免漏翻。攻略頁 `guide.html`、`en/guide.html`、`ja/guide.html` 為各自獨立的內容頁，共用 `guide.css`。
+新增或改寫介面文字時，要同步更新 `build-i18n.py` 裡的 `STRINGS` 翻譯表；找不到原文時腳本會直接報錯，避免漏翻。攻略頁 `guide.html` 與休閒兜風介紹頁 `chill.html`（以及 `en/`、`ja/` 下的同名檔案）為各自獨立的內容頁，共用 `guide.css`。修改內容後記得同步更新該頁的 `dateModified` 與 `sitemap.xml` 的 `lastmod`。
 
 ### 競品參考與追蹤
 
@@ -67,7 +68,7 @@ python3 check-site.py
 | [Highway Hesi](https://www.highwayhesi.com/) | 首頁可直接閱讀計分、裝置操作與各模式規則。本站把玩法放在遊戲下方，連到同語言的攻略段落。 |
 | [Drive Mad](https://poki.com/en/g/drive-mad) | 限時目標有可見的倒數條，失敗後能快速重試。本站用金色時間條顯示連擊窗口，重試保留所選模式。 |
 
-部署後可在 Search Console 比較前後各 28 天，依語言與裝置分開看首頁和攻略的曝光、點擊與點閱率。首頁關注「免費 3D 網頁賽車」「highway racing game」「ブラウザ レースゲーム」，攻略關注光門、噴射和連擊相關查詢。
+部署後可在 Search Console 比較前後各 28 天，依語言與裝置分開看首頁和攻略的曝光、點擊與點閱率。首頁關注「免費 3D 網頁賽車」「highway racing game」「ブラウザ レースゲーム」，攻略關注光門、噴射和連擊相關查詢，休閒兜風頁關注「看風景 開車遊戲」「relaxing driving game」「癒し ドライブゲーム」。
 
 ---
 

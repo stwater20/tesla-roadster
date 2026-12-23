@@ -40,6 +40,12 @@ STRINGS = [
     ('>挑戰最遠距離<', '>Go the distance<', '>走行距離に挑戦<'),
     ('>60 秒衝刺<', '>60s Sprint<', '>60 秒スプリント<'),
     ('>穿越光門搶分<', '>Race through gates<', '>ゲートで得点<'),
+    ('>休閒兜風<', '>Chill Drive<', '>のんびりドライブ<'),
+    ('>自動駕駛，放著看風景<', '>Autopilot and scenery<', '>自動運転で景色を楽しむ<'),
+    ('title="切換鏡頭 (C)"', 'title="Change camera (C)"', 'title="カメラ切替 (C)"'),
+    ('title="切換時段 (T)"', 'title="Change time of day (T)"', 'title="時間帯の切替 (T)"'),
+    ('title="全螢幕 (F)" aria-label="全螢幕"', 'title="Full screen (F)" aria-label="Full screen"', 'title="全画面 (F)" aria-label="全画面"'),
+    ('title="離開 (Esc)" aria-label="離開"', 'title="Exit (Esc)" aria-label="Exit"', 'title="終了 (Esc)" aria-label="終了"'),
     ('>高分攻略<', '>Scoring guide<', '>攻略ガイド<'),
     ('>玩法介紹 ', '>How to play ', '>遊び方 '),
     ('>↑ 回到遊戲<', '>↑ Back to game<', '>↑ ゲームに戻る<'),
@@ -103,6 +109,17 @@ STRINGS = [
     ("g.font = `900 60px ${ZH}`; g.fillText('三寶', w / 2, h / 2 + 3);",
      "g.font = '44px \"Russo One\",sans-serif'; g.fillText('BAD DRIVER', w / 2, h / 2 + 3, w - 34);",
      "g.font = `900 46px ${ZH}`; g.fillText('危険運転', w / 2, h / 2 + 3, w - 34);"),
+    # --- chill mode ---
+    ("'自動運鏡'", "'Auto camera'", "'自動カメラ'"),
+    ("'車尾跟拍'", "'Chase'", "'後方から'"),
+    ("'車頭回望'", "'Front'", "'正面から'"),
+    ("'車側海景'", "'Coast side'", "'海沿い'"),
+    ("'海上遠眺'", "'From the sea'", "'海上から'"),
+    ("'空拍視角'", "'Aerial'", "'空撮'"),
+    ("'日夜循環'", "'Day cycle'", "'昼夜サイクル'"),
+    ("'白天'", "'Day'", "'昼'"),
+    ("'夕陽'", "'Sunset'", "'夕暮れ'"),
+    ("'星空'", "'Starlight'", "'星空'"),
     # --- achievements ---
     ("['near', '第一次擦身', '完成一次 NEAR MISS']", "['near', 'First Near Miss', 'Pull off a NEAR MISS']", "['near', '初ニアミス', 'NEAR MISS を1回達成']"),
     ("['combo5', '連擊大師', 'COMBO 達到 ×5']", "['combo5', 'Combo Master', 'Reach a ×5 COMBO']", "['combo5', 'コンボマスター', 'COMBO ×5 を達成']"),
@@ -169,13 +186,13 @@ STRINGS = [
 SEO = {
     'en': {
         'title': 'Roadster Rush – Free 3D Highway Racing Game Online',
-        'desc': 'Race along Taiwan’s coast in a free 3D browser game. Fly over traffic, chain near misses or chase neon gates in a 60-second sprint. Play on mobile or PC.',
+        'desc': 'Race along Taiwan’s coast in a free 3D browser game. Fly over traffic, chase neon gates for 60 seconds or let the car drive itself. Play on mobile or PC.',
         'og_alt': 'Roadster Rush gameplay with an electric sports car on a coastal bridge at sunset',
         'locale': 'en_US', 'in_lang': 'en', 'currency': 'USD', 'name': 'Roadster Rush',
     },
     'ja': {
         'title': 'Roadster Rush｜無料3Dレースゲーム・スマホとPCのブラウザで遊べる',
-        'desc': '台湾の西海岸を電動スポーツカーで駆け抜ける無料3Dブラウザレースゲーム。ジェットで車列を飛び越え、ニアミスでコンボをつなごう。エンドレスと光のゲートを狙う60秒スプリントの2モード。スマホ・PC対応、ダウンロード不要。',
+        'desc': '台湾の西海岸を電動スポーツカーで駆け抜ける無料3Dブラウザレースゲーム。ジェットで車列を飛び越え、ニアミスでコンボをつなごう。エンドレス、60秒スプリント、自動運転で景色を眺めるのんびりドライブの3モード。スマホ・PC対応、ダウンロード不要。',
         'og_alt': '夕暮れの海上橋を走る電動スポーツカーと Roadster Rush のゲーム画面',
         'locale': 'ja_JP', 'in_lang': 'ja', 'currency': 'JPY', 'name': 'Roadster Rush',
     },
@@ -188,6 +205,8 @@ ABOUT = {
     <h3>Endless or 60s Sprint?</h3>
     <p><b>Endless</b> has no time limit. After the first kilometre, look for cars marked BAD DRIVER. They can cut in or brake without warning. Watch for oncoming traffic after 3 km.</p>
     <p>In <b>60s Sprint</b>, the clock starts at GO. Drive through a cyan gate near ground level for 500 base points and a fresh combo timer. A crash ends your run early. Each mode saves its own top five scores. Paints and achievements carry across both. <a href="guide.html#sprint">Plan your first sprint</a>.</p>
+    <h3>Chill Drive: sit back and watch</h3>
+    <p>Pick <b>Chill Drive</b> when you would rather not race. The car drives itself while the camera moves between the roadside, the sea and the air. Sunset turns to starlight and then to daylight, with lo-fi music playing. There is no score and no crashing, so you can leave it running while you work or study. <a href="chill.html">See the cameras and controls</a>.</p>
     <h3>Phone and keyboard controls</h3>
     <p>The car accelerates automatically. On a phone, hold the left or right half to steer, JET at bottom left to fly and BOOST at bottom right to speed up. On a keyboard, steer with ← → or A and D, fly with ↑, boost with Space, brake with ↓ and pause with P. Choose Lane switch in Settings to move one lane per tap.</p>
     <h3>How do combos work?</h3>
@@ -206,6 +225,8 @@ ABOUT = {
     <h3>エンドレスと 60 秒スプリント</h3>
     <p><b>エンドレス</b>には制限時間がありません。1 km を過ぎたら「危険運転」マークの車に注意。急な割り込みや急ブレーキに加え、3 km からは逆走車も現れます。</p>
     <p><b>60 秒スプリント</b>では GO と同時に計測開始。地面に沿って水色のゲートをくぐると基本点 500 点が入り、コンボもつながります。クラッシュした時点で終了です。上位 5 件の記録はモード別で、ボディカラーと実績は共通です。<a href="guide.html#sprint">ゲートで稼ぐコツ</a></p>
+    <h3>のんびりドライブで景色を眺める</h3>
+    <p>競争に疲れたら<b>のんびりドライブ</b>へ。車は自動運転で走り、カメラは道路脇、海上、上空へと切り替わります。夕暮れから星空、そして昼へと空が移り変わり、BGM はローファイ。得点もクラッシュもないので、作業中や勉強中に流しておけます。<a href="chill.html">カメラと操作方法を見る</a></p>
     <h3>スマホとキーボードの操作方法</h3>
     <p>車は自動で加速します。スマホは画面の左右を長押しして操作し、左下の JET で飛行、右下の BOOST で加速。PC では ← → または A・D で操作し、↑ で飛行、スペースで加速、↓ でブレーキ、P で一時停止します。設定で「車線切替」を選ぶと 1 回押すごとに 1 車線ずつ移動できます。</p>
     <h3>コンボをつなぐには？</h3>
@@ -241,17 +262,26 @@ def seo_block(lang):
       "url": "{url}",
       "image": "{SITE}/og.jpg",
       "description": "{d['desc']}",
-      "genre": ["Racing", "Arcade", "Endless runner"],
+      "genre": ["Racing", "Arcade", "Endless runner", "Relaxing driving"],
       "gamePlatform": ["Web browser", "Mobile", "Desktop"],
       "applicationCategory": "GameApplication",
       "operatingSystem": "Any",
       "inLanguage": "{d['in_lang']}",
       "isAccessibleForFree": true,
       "datePublished": "2026-10-29",
-      "dateModified": "2026-12-16",
-      "screenshot": "{SITE}/sprint.jpg",
+      "dateModified": "2026-12-23",
+      "screenshot": ["{SITE}/sprint.jpg", "{SITE}/chill.jpg"],
       "playMode": "https://schema.org/SinglePlayer",
       "offers": {{ "@type": "Offer", "price": "0", "priceCurrency": "{d['currency']}" }},
+      "publisher": {{ "@type": "Organization", "name": "Sectools.tw", "url": "https://sectools.tw" }}
+    }},
+    {{
+      "@type": "WebSite",
+      "@id": "{SITE}/#website",
+      "name": "Roadster Rush",
+      "alternateName": "Roadster Rush 極速電能狂飆",
+      "url": "{SITE}/",
+      "inLanguage": ["zh-TW", "en", "ja"],
       "publisher": {{ "@type": "Organization", "name": "Sectools.tw", "url": "https://sectools.tw" }}
     }}
   ]
