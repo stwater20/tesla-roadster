@@ -1,25 +1,35 @@
 import * as THREE from 'three';
 
-// Align the image waterline (y = 526 of 724) with the sea plane. Render the
-// water separately so the wave normals move in world space under the bridge.
-const viewUV = `
+// All three panoramas share a waterline at y = 526 of 724. Project the sky
+// by viewing direction, but anchor wave normals on a separate sea plane.
+const panorama = `
+  uniform sampler2D firstBay, secondBay;
+  uniform float transition;
+  uniform vec3 lightMix;
   vec2 harborUV(vec3 v) {
-    return vec2(atan(v.x, -v.z), .273 + v.y / max(.01,length(v.xz)) / .73);
+    return vec2(atan(v.x, -v.z), .273 + v.y/max(.01,length(v.xz))/.73);
   }
-  vec3 viewBay(sampler2D bay,vec2 uv) {
-    // Keep the horizon scale consistent across wide and orbiting cameras.
-    // Two short stretches of low shoreline connect the forward and rear views.
+  vec3 sampleBay(vec2 uv) {
+    vec3 color = texture2D(firstBay,uv).rgb;
+    if (transition > 0.) color = mix(color,texture2D(secondBay,uv).rgb,transition);
+    return color;
+  }
+  vec3 viewBay(vec2 uv) {
     float angle = uv.x, arc = abs(angle);
     float front = .565 + angle/2.18;
-    float shore = .65 - (arc-.9)*.36;
-    float rear = .49 + (angle-sign(angle)*3.14159265)*.31;
-    vec3 city = texture2D(bay,vec2(front,uv.y)).rgb;
-    float edge = smoothstep(.451,.492,abs(front-.5));
+    vec3 city = sampleBay(vec2(front,uv.y));
+    float sky = smoothstep(.33,.62,uv.y);
+    float edge = smoothstep(.446-sky*.105,.498+sky*.011,abs(front-.5));
     if (edge < .001) return city;
-    vec3 hills = texture2D(bay,vec2(shore,uv.y)).rgb;
-    vec3 opposite = texture2D(bay,vec2(rear,uv.y)).rgb;
-    float back = smoothstep(1.8,1.94,arc)*(1.-smoothstep(.58,.74,uv.y));
-    return mix(city,mix(hills,opposite,back),edge);
+    // Match low coastal hills at both ends and blend into the reverse view.
+    // Keep the sun and its water reflection on just one side of the bay.
+    float shore = .66 - min(arc-.9,1.06)*.215;
+    float rear = .49 + (angle-sign(angle)*3.14159265)*.31;
+    vec3 hills = sampleBay(vec2(shore,uv.y));
+    vec3 opposite = sampleBay(vec2(rear,uv.y));
+    float back = smoothstep(1.8-sky*.26,1.94+sky*.19,arc)*(1.-smoothstep(.58,.89,uv.y));
+    float sunMask = (1.-smoothstep(.034,.135,abs(rear-.35)))*lightMix.y;
+    return mix(city,mix(hills,opposite,back*(1.-sunMask)),edge);
   }
 `;
 const worldVertex = `
@@ -30,83 +40,126 @@ const worldVertex = `
   }
 `;
 
+
 export function makeHarbor({ skyScene, scene, pmrem, water, waterNormal, roadPoint, far }) {
-  const strength = {value:0}, time = {value:0};
-  let reflection, ready = false, level = 0;
-  const bay = new THREE.TextureLoader().load(new URL('harbor.jpg', import.meta.url).href, () => {
-    const studio = new THREE.Scene();
-    const dome = sky.clone();
-    dome.material = sky.material.clone();
-    dome.material.uniforms.strength.value = 1;
-    dome.material.uniforms.bay.value = bay;
-    studio.add(dome);
-    reflection = pmrem.fromScene(studio, .025);
-    dome.material.dispose();
-    ready = true;
-    apply(level);
-  });
-  bay.colorSpace = THREE.SRGBColorSpace;
-  bay.wrapS = THREE.MirroredRepeatWrapping;
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(4000, 40, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthTest:false, depthWrite:false, transparent:true,
-    uniforms:{bay:{value:bay},strength},
+  const time = {value:0};
+  const lightMix = {value:new THREE.Vector3()};
+  const uniforms = {firstBay:{value:null}, secondBay:{value:null}, transition:{value:0}, lightMix};
+  const panoramicSky = new THREE.Mesh(new THREE.SphereGeometry(4000, 40, 24), new THREE.ShaderMaterial({
+    side:THREE.BackSide, depthTest:false, depthWrite:false, uniforms,
     vertexShader:worldVertex,
     fragmentShader: `
       varying vec3 world;
-      uniform sampler2D bay;
-      uniform float strength;
-      ${viewUV}
+      ${panorama}
       void main() {
         vec2 uv = harborUV(world);
-        vec3 c = viewBay(bay,uv);
-        gl_FragColor = vec4(c*(1.68+1.75*c)+vec3(.004,.009,.023),strength);
+        vec3 c = viewBay(uv);
+        // Sky above the top of the panorama, also used for painted surfaces.
+        vec3 zenith = vec3(.022,.16,.42)*lightMix.x + vec3(.036,.066,.14)*lightMix.y
+                     + vec3(.002,.004,.012)*lightMix.z;
+        vec3 daylight = c * (1.25+.88*c);
+        vec3 golden = c * (1.4+.7*c);
+        vec2 delta = (uv-vec2(-.47,.352))*vec2(1.,.73);
+        float d = length(delta);
+        golden += vec3(1.,.61,.19)*(.58*exp(-d*16.)+6.*(1.-smoothstep(.008,.011,d)));
+        vec3 night = c*(1.68+1.75*c)+vec3(.004,.009,.023);
+        vec3 color = daylight*lightMix.x + golden*lightMix.y + night*lightMix.z;
+        color = mix(color,zenith,smoothstep(.87,1.45,uv.y));
+        // Reflections in the lower hemisphere see the shaded road and chassis.
+        color *= mix(.105,1.,smoothstep(-.07,.265,uv.y));
+        gl_FragColor = vec4(color,1.);
       }`
   }));
-  sky.renderOrder = 2;
-  skyScene.add(sky);
+  // Preserve the visibility of the individual sun, moon, stars and clouds
+  // when switching to a time of day whose panorama is still in flight.
+  const fallback = new THREE.Group();
+  fallback.add(...skyScene.children);
+  skyScene.add(fallback,panoramicSky);
   const surface = new THREE.Mesh(water.geometry, new THREE.ShaderMaterial({
-    depthWrite:false, transparent:true,
-    uniforms:{bay:{value:bay},waves:{value:waterNormal},strength,time},
+    uniforms:{...uniforms,waves:{value:waterNormal},time},
     vertexShader:worldVertex,
     fragmentShader: `
       varying vec3 world;
-      uniform sampler2D bay;
       uniform sampler2D waves;
-      uniform float strength, time;
-      ${viewUV}
+      uniform float time;
+      ${panorama}
       void main() {
-        vec2 uv = harborUV(world-cameraPosition);
+        vec3 ray = world-cameraPosition;
+        vec2 uv = harborUV(ray);
         vec2 n = texture2D(waves,world.xz*.037+time*vec2(.015,-.009)).xy-.5;
-        uv += n*vec2(2.18,1.)*min(.036,max(.0,.273-uv.y)*.24);
-        vec3 sea = viewBay(bay,vec2(uv.x,clamp(uv.y,.002,.272)));
+        n += .55*(texture2D(waves,world.zx*.012+time*vec2(-.006,.008)).xy-.5);
+        uv += n*vec2(2.18,1.)*min(.041,max(.0,.273-uv.y)*.24);
+        vec3 sea = viewBay(vec2(uv.x,clamp(uv.y,.002,.272)));
         float shine = smoothstep(-.13,.15,uv.y);
-        gl_FragColor = vec4(vec3(.005,.014,.034)+sea*(1.4+sea)*shine, strength);
+        vec3 night = vec3(.005,.014,.034)+sea*(1.4+sea)*shine;
+        float glint = pow(clamp(.5+n.x*.71+n.y*.62,0.,1.),9.);
+        float path = exp(-abs(uv.x+.47)*14.);
+        vec3 deep = vec3(.008,.143,.22)*lightMix.x+vec3(.032,.04,.064)*lightMix.y;
+        vec3 coastal = mix(deep*(1.+n.x*.42),sea*(1.18+sea*.74),smoothstep(-.34,.24,uv.y));
+        coastal += vec3(1.,.59,.19)*path*(.7+glint*6.)*lightMix.y;
+        coastal += vec3(.86,.98,1.)*glint*.52*lightMix.x;
+        gl_FragColor = vec4(mix(coastal,night,lightMix.z),1.);
       }`
   }));
   surface.rotation.x = -Math.PI/2;
-  surface.renderOrder = -1;
   scene.add(surface);
   const lamp = new THREE.PointLight('#ffdeb4',0,27,2);
   scene.add(lamp);
-  const painted = new Set(far.children.map(obj=>obj.material));
-  function apply(t) {
-    level = t;
-    strength.value = ready ? t : 0;
-    sky.visible = surface.visible = strength.value > 0;
-    water.visible = far.visible = strength.value < 1;
-    if (ready && t > 0) scene.environment = reflection.texture;
-    for (const mat of painted) {
-      mat.transparent = strength.value > 0;
-      mat.opacity = 1-strength.value;
+  const loader = new THREE.TextureLoader();
+  const images = new Map();
+  const paths = ['harbor-day.jpg','harbor-sunset.jpg','harbor.jpg'];
+  let phase = 0, dark = 0, reflection, probeKey;
+  function request(id) {
+    if (images.has(id)) return;
+    images.set(id,null);
+    loader.load(new URL(paths[id],import.meta.url).href, texture => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.wrapS = THREE.MirroredRepeatWrapping;
+      images.set(id,texture);
+      apply(phase,dark);
+    });
+  }
+  // Render an environment probe only at discrete changes of light, then
+  // reuse it for all body, glass, chrome and road materials.
+  const studio = new THREE.Scene();
+  const probe = new THREE.Mesh(panoramicSky.geometry,panoramicSky.material);
+  // PMREM captures the scene out to 100 m. Only direction matters here.
+  probe.scale.setScalar(.01);
+  studio.add(probe);
+  function apply(t, lampLevel) {
+    phase = t; dark = lampLevel;
+    lamp.visible = dark > 0;
+    const mix = THREE.MathUtils.smoothstep(Math.abs(phase),.025,.975);
+    const alt = phase < 0 ? 0 : 2;
+    if (mix < 1) request(1);
+    if (mix > 0) request(alt);
+    const base = images.get(1), target = images.get(alt);
+    const ready = !!((mix<1 && base) || (mix>0 && target));
+    fallback.visible = water.visible = far.visible = !ready;
+    panoramicSky.visible = surface.visible = ready;
+    if (!ready) return;
+    const active = base && target ? mix : target ? 1 : 0;
+    const day = alt === 0 ? active : 0, night = alt === 2 ? active : 0;
+    lightMix.value.set(day,1-active,night);
+    uniforms.firstBay.value = active === 1 ? target : base;
+    uniforms.secondBay.value = target || base;
+    uniforms.transition.value = active === 1 ? 0 : active;
+    const key = Math.round((night-day)*5);
+    if (key !== probeKey) {
+      const previous = reflection;
+      reflection = pmrem.fromScene(studio,.012);
+      scene.environment = reflection.texture;
+      previous?.dispose();
+      probeKey = key;
     }
-    lamp.visible = t > 0;
   }
   function animate(s,elapsed) {
     time.value = elapsed;
     surface.position.copy(water.position);
+    if (!lamp.visible) return;
     const index = Math.round(s / 20);
-    lamp.position.copy(roadPoint(index*20, index%2 ? -5.42 : 5.42, 9.6));
-    lamp.intensity = level*110*(.18+.82*Math.cos((s-index*20)*Math.PI/20)**2);
+    roadPoint(index*20,index%2 ? -5.42 : 5.42,9.6,lamp.position);
+    lamp.intensity = dark*110*(.18+.82*Math.cos((s-index*20)*Math.PI/20)**2);
   }
   return {apply,animate};
 }

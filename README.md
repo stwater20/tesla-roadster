@@ -13,7 +13,7 @@
 - **無盡模式**沒有時間限制。跑過 1 公里開始遇到三寶，3 公里後留意逆向車。
 - **[60 秒衝刺](https://tesla-roadster.sectools.tw/#sprint)** 從 GO 計時，暫停與恢復倒數不扣秒。第一道光門在 160 公尺，之後每 300 公尺換一條車道。穿門拿 500 基礎分並延續連擊。撞車會提早結算。
 - **[霓虹夜航](https://tesla-roadster.sectools.tw/#night)** 在無車流的海灣大橋上飛行集環。藍環貼地，金環起飛，單趟 8 環解鎖極光紫。排行榜先比環數，同環數比完賽時間。[查看車道與起飛距離試算](https://tesla-roadster.sectools.tw/night.html)
-- **[休閒兜風](https://tesla-roadster.sectools.tw/#chill)** 由車子自動駕駛，沒有分數和撞車。六種鏡頭（C）、日夜循環（T）、全螢幕（F），拖曳可環繞車子。可[從海灣夜景開始](https://tesla-roadster.sectools.tw/#chill-night)。詳見[介紹頁](https://tesla-roadster.sectools.tw/chill.html)。
+- **[休閒兜風](https://tesla-roadster.sectools.tw/#chill)** 由車子自動駕駛，沒有分數和撞車。六種鏡頭（C）、日夜循環（T）、全螢幕（F），拖曳可環繞車子。可以直接選擇[白天](https://tesla-roadster.sectools.tw/#chill-day)、[夕陽](https://tesla-roadster.sectools.tw/#chill-sunset)或[夜景](https://tesla-roadster.sectools.tw/#chill-night)。詳見[介紹頁](https://tesla-roadster.sectools.tw/chill.html)。
 - 三種競速模式各自保留本機前五名，原有紀錄保留在無盡模式。車色和成就共用。
 
 ## 玩法
@@ -43,7 +43,8 @@
 ## 技術
 
 - 遊戲主程式 `index.html`、夜航路線 `night.js` 和海灣光影 `harbor.js` 使用 [Three.js](https://threejs.org/) r160（CDN 載入）
-- 道路、橋梁、車輛與音效（Web Audio）由程式生成。海灣夜景使用 AI 生成的虛構城市全景 `harbor.jpg`，搭配動態水面、車燈及濕地反光。
+- 道路、橋梁、車輛與音效（Web Audio）由程式生成。`roadster.js` 建立車身曲面、玻璃、輪組與燈具，`pavement.js` 負責路面材質、輪跡與接縫。
+- 海灣三個時段的全景（`harbor-day.jpg`、`harbor-sunset.jpg`、`harbor.jpg`）及柏油紋理（`asphalt.jpg`）由 AI 生成。遊戲按需載入虛構海景，水波與環境反射由 WebGL 計算。
 - Sky 大氣散射、PMREM 環境反射、陰影、Bloom 光暈
 - PWA：可「加入主畫面」全螢幕遊玩
 - 低效能裝置自動切換流暢模式，右上角可手動切換 HD / SD。SD 會停用擴散光環和第二層光軌，設定也可關閉震動與閃光。

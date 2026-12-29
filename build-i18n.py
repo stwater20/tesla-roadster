@@ -329,7 +329,7 @@ def seo_block(lang):
 def build(src, lang):
     col = {'en': 1, 'ja': 2}[lang]
     out = src.replace('<html lang="zh-Hant">', f'<html lang="{lang}">', 1)
-    for script in ('night.js', 'harbor.js'):
+    for script in ('night.js', 'harbor.js', 'pavement.js', 'roadster.js'):
         out = out.replace(f"from './{script}'", f"from '../{script}'")
     # Keep fragment links and guide links local to the current language.
     out = out.replace('href="./"', 'href="../"')

@@ -45,6 +45,10 @@ def check():
             html = (ROOT / prefix / (suffix or 'index.html')).read_text(encoding='utf-8')
             if prefix and not suffix:
                 assert html == builder['build'](source, lang), f'Rebuild {url} with build-i18n.py'
+            if suffix == 'chill.html':
+                for preset in ('day', 'sunset', 'night'):
+                    assert f'href="/{prefix}#chill-{preset}"' in html, url
+                    assert f"'#chill-{preset}'" in source, preset
             if suffix == 'night.html':
                 assert html == builder['night']['build'](lang, builder['SITE']), f'Rebuild {url} with build-i18n.py'
                 assert all(f'id="ring{i}"' in html for i in range(1,9))
@@ -71,9 +75,10 @@ def check():
                 assert {a['url'] for a in entity['subjectOf']} == articles, url
                 assert articles <= {urljoin(url, a['href']) for a in page.tags['a']}, url
                 assert all((ROOT / urlsplit(src).path.lstrip('/')).is_file() for src in entity['screenshot'])
-                for script in ('night.js', 'harbor.js'):
+                for script in ('night.js', 'harbor.js', 'pavement.js', 'roadster.js'):
                     assert f"from '{'../' if prefix else './'}{script}'" in html and (ROOT / script).is_file()
-                assert (ROOT / 'harbor.jpg').is_file()
+                for asset in ('harbor.jpg','harbor-day.jpg','harbor-sunset.jpg','asphalt.jpg'):
+                    assert (ROOT / asset).is_file(), asset
 
     for url, page in pages.items():
         for link in page.tags['a']:
@@ -82,7 +87,7 @@ def check():
                 continue
             path, _, fragment = dest.partition('#')
             assert path in pages, (url, dest)
-            if fragment == 'chill-night':
+            if fragment in ('chill-day', 'chill-sunset', 'chill-night'):
                 fragment = 'chillBtn'
             if fragment in ('sprint', 'chill', 'night') and path.endswith('/'):
                 fragment += 'Btn'  # mode selector handled by the game
