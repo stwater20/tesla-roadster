@@ -35,3 +35,36 @@ figcaption { color:var(--mute); margin-top:8px; font-size:14px; }
   table { font-size:14px; }
   .cta { padding:12px 20px; }
 }
+
+/* Night Run guide */
+.night { background:linear-gradient(#102743,transparent 640px),#070f1e; }
+.night header { padding:24px 16px 0; }
+.night .crumb a { color:#c6daee; }
+.night .cta { background:linear-gradient(100deg,#2156c9,#006a9b); box-shadow:0 8px 28px #0068cb44; }
+.night header img { display:block; width:100%; height:auto; margin:24px 0 0; border-radius:14px; border:1px solid #a7d4ff44; }
+.night h2 { margin-top:26px; }
+.route { margin:24px 0; padding:0; list-style:none; background:#0c192e; border-radius:14px; }
+.route li { --tone:var(--cyan); display:grid; grid-template-columns:128px 113px 1fr; align-items:center; gap:16px;
+  padding:16px; font-size:15px; border-bottom:1px solid var(--line); scroll-margin-top:16vh; }
+.route li.jet { --tone:var(--gold); }
+.route li:target { outline:2px solid var(--tone); border-radius:10px; background:#20324d; }
+.route a { color:white; font-weight:700; white-space:nowrap; text-decoration:none; font-variant-numeric:tabular-nums; }
+.route a:hover { text-decoration:underline; }
+.route b { display:inline-block; margin-right:8px; font-weight:900; font-style:italic; font-size:22px; color:var(--tone); }
+.route li > div { color:var(--tone); font-weight:700; font-size:14px; text-align:center; }
+.lanes { display:flex; gap:4px; margin:0 auto 4px; width:96px; transform:skew(-12deg); }
+.lanes i { flex:1; height:8px; background:#33445f; }
+.lanes .on { background:var(--tone); box-shadow:0 0 10px var(--tone); }
+.route p { margin:0; }
+.calc { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; padding:18px 20px; background:#10223c; border:1px solid #81c0ff55; border-radius:12px; }
+.calc output { display:block; font-weight:900; font-size:22px; color:var(--gold); }
+.calc label output { color:var(--cyan); }
+.calc input { width:100%; height:32px; margin:0; accent-color:var(--cyan); }
+.calc span { text-align:right; }
+.night .end { background:#0c192e; }
+.night .end .cta { margin-bottom:14px; }
+@media(max-width:620px) {
+  .route li { grid-template-columns:1fr auto; gap:6px; padding:14px; }
+  .route p { grid-column:1/-1; }
+  .night h2 { font-size:21px; }
+}

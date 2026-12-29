@@ -1,4 +1,4 @@
-"""Check the nine static pages, generated translations and sitemap offline."""
+"""Check the twelve static pages, generated translations and sitemap offline."""
 import json
 import re
 import runpy
@@ -34,17 +34,21 @@ class Page(HTMLParser):
 def check():
     sitemap = ET.parse(ROOT / 'sitemap.xml').getroot()
     entries = {node.findtext('{*}loc'): node for node in sitemap}
-    assert len(entries) == len(sitemap) == 9
+    assert len(entries) == len(sitemap) == 12
     source = (ROOT / 'index.html').read_text(encoding='utf-8')
     pages = {}
     for lang, prefix in LOCALES.items():
         if lang == 'x-default':
             continue
-        for suffix in ('', 'guide.html', 'chill.html'):
+        for suffix in ('', 'guide.html', 'chill.html', 'night.html'):
             url = SITE + prefix + suffix
             html = (ROOT / prefix / (suffix or 'index.html')).read_text(encoding='utf-8')
             if prefix and not suffix:
                 assert html == builder['build'](source, lang), f'Rebuild {url} with build-i18n.py'
+            if suffix == 'night.html':
+                assert html == builder['night']['build'](lang, builder['SITE']), f'Rebuild {url} with build-i18n.py'
+                assert all(f'id="ring{i}"' in html for i in range(1,9))
+                assert f'href="/{prefix}#night"' in html
             page = pages[url] = Page(html)
             assert page.tags['html'][0]['lang'] == lang, url
             assert len(page.tags['h1']) == len(page.tags['title']) == 1, url
@@ -63,7 +67,13 @@ def check():
                 assert entity['about']['@id'] == SITE + prefix + '#game', url
             else:
                 assert entity['@id'] == url + '#game' and 'VideoGame' in entity['@type'], url
-                assert entity['subjectOf']['url'] == url + 'guide.html', url
+                articles = {url + name for name in ('guide.html', 'night.html', 'chill.html')}
+                assert {a['url'] for a in entity['subjectOf']} == articles, url
+                assert articles <= {urljoin(url, a['href']) for a in page.tags['a']}, url
+                assert all((ROOT / urlsplit(src).path.lstrip('/')).is_file() for src in entity['screenshot'])
+                for script in ('night.js', 'harbor.js'):
+                    assert f"from '{'../' if prefix else './'}{script}'" in html and (ROOT / script).is_file()
+                assert (ROOT / 'harbor.jpg').is_file()
 
     for url, page in pages.items():
         for link in page.tags['a']:
@@ -72,7 +82,9 @@ def check():
                 continue
             path, _, fragment = dest.partition('#')
             assert path in pages, (url, dest)
-            if fragment in ('sprint', 'chill') and path.endswith('/'):
+            if fragment == 'chill-night':
+                fragment = 'chillBtn'
+            if fragment in ('sprint', 'chill', 'night') and path.endswith('/'):
                 fragment += 'Btn'  # mode selector handled by the game
             assert not fragment or fragment in pages[path].ids, (url, dest)
     print(f'Passed checks for {len(pages)} pages and sitemap.xml')

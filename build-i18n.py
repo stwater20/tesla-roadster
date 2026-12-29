@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the English (en/) and Japanese (ja/) game pages from the Chinese index.html.
+"""Generate the English (en/) and Japanese (ja/) game pages and all three Night Run guides.
 
 index.html is the single source of truth. After editing it, run:
 
@@ -12,14 +12,29 @@ index.html, so a renamed or reworded string fails loudly instead of silently sta
 import os
 import re
 import sys
+import runpy
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = 'https://tesla-roadster.sectools.tw'
+night = runpy.run_path(os.path.join(ROOT, 'night-guide.py'))
 
 # (Chinese source, English, Japanese). Longer strings are applied first.
 STRINGS = [
     ('https://sectools.tw/support', 'https://sectools.tw/en/support', 'https://sectools.tw/support'),
     ('小額贊助', 'Donate', '少額で応援'),
+    # --- Night Run ---
+    ('海灣夜景自動駕駛，拖曳畫面環繞看車。', 'Cruise the bay at night. Drag to orbit the car.', '夜の海辺を自動運転。ドラッグで車の周囲を見渡せます。'),
+    ('>查看漏環位置與技巧 →<', '>See the first missed ring and tips →<', '>最初に逃したリングの位置とコツ →<'),
+    ('>霓虹夜航<', '>Night Run<', '>ナイトラン<'),
+    ('>夜航路線圖<', '>Night map<', '>夜のコース図<'),
+    ('>2 km 飛行集環<', '>2 km · 8 rings<', '>2 km・8 リング<'),
+    ('藍環貼地，金環起飛。集滿 8 環解鎖極光紫。', 'Stay low for blue, fly for gold. Get all 8 for Aurora Violet.', '青は地上、金は空中。8 個集めてオーロラパープルを獲得。'),
+    ('霓虹夜航單趟集滿 8 環解鎖極光紫', 'Collect all 8 rings in one Night Run for Aurora Violet', 'ナイトランの 1 回の走行で全 8 個のリングを集めるとオーロラパープルを獲得'),
+    ("'極光紫'", "'Aurora Violet'", "'オーロラパープル'"),
+    ("'↓ 貼地'", "'↓ ROAD'", "'↓ 地上'"),
+    ("'對準亮起的車道'", "'Aim for the lit lane'", "'光った車線に合わせよう'"),
+    ("'提早按住 JET'", "'Hold JET earlier'", "'早めに JET を長押し'"),
+    ("'放開 JET 降落'", "'Release JET to land'", "'JET を離して着地'"),
     # --- static HTML ---
     ('title="畫質切換"', 'title="Graphics quality"', 'title="画質切替"'),
     ('title="靜音 (M)" aria-label="靜音"', 'title="Mute (M)" aria-label="Mute"', 'title="ミュート (M)" aria-label="ミュート"'),
@@ -38,8 +53,8 @@ STRINGS = [
     ('aria-label="遊戲模式"', 'aria-label="Game mode"', 'aria-label="ゲームモード"'),
     ('>無盡模式<', '>Endless<', '>エンドレス<'),
     ('>挑戰最遠距離<', '>Go the distance<', '>走行距離に挑戦<'),
-    ('>60 秒衝刺<', '>60s Sprint<', '>60 秒スプリント<'),
-    ('>穿越光門搶分<', '>Race through gates<', '>ゲートで得点<'),
+    ('>60 秒衝刺<', '>60s Sprint<', '>60秒スプリント<'),
+    ('>穿越光門搶分<', '>Score at gates<', '>ゲートで得点<'),
     ('>休閒兜風<', '>Chill Drive<', '>のんびりドライブ<'),
     ('>自動駕駛，放著看風景<', '>Autopilot and scenery<', '>自動運転で景色を楽しむ<'),
     ('title="切換鏡頭 (C)"', 'title="Change camera (C)"', 'title="カメラ切替 (C)"'),
@@ -170,9 +185,9 @@ STRINGS = [
     ("'車色：' + PAINTS[paintIdx].name", "'Paint: ' + PAINTS[paintIdx].name", "'カラー：' + PAINTS[paintIdx].name"),
     # --- score card (canvas) ---
     ("g.fillText('極速電能狂飆', 72, 180)", "g.fillText('Electric Hypercar Racing', 72, 180)", "g.fillText('電動スーパーカー・レース', 72, 180)"),
-    ("[r.dist.toFixed(2) + ' km', '距離'], [r.top + ' km/h', '極速'], [String(r.near), '擦身超車']",
-     "[r.dist.toFixed(2) + ' km', 'Distance'], [r.top + ' km/h', 'Top speed'], [String(r.near), 'Near misses']",
-     "[r.dist.toFixed(2) + ' km', '距離'], [r.top + ' km/h', '最高速度'], [String(r.near), 'ニアミス']"),
+    ("[r.dist.toFixed(2) + ' km', '距離'], [r.top + ' km/h', '極速'], r.night ? [timeLabel(r.time), 'TIME'] : [String(r.near), '擦身超車']",
+     "[r.dist.toFixed(2) + ' km', 'Distance'], [r.top + ' km/h', 'Top speed'], r.night ? [timeLabel(r.time), 'TIME'] : [String(r.near), 'Near misses']",
+     "[r.dist.toFixed(2) + ' km', '距離'], [r.top + ' km/h', '最高速度'], r.night ? [timeLabel(r.time), 'TIME'] : [String(r.near), 'ニアミス']"),
     ("g.fillText('你能超越嗎？ tesla-roadster.sectools.tw', W / 2, 1278)", "g.fillText('Can you beat it? tesla-roadster.sectools.tw', W / 2, 1278)", "g.fillText('この記録、超えられる？ tesla-roadster.sectools.tw', W / 2, 1278)"),
     ("g.fillText('更多免費工具 · Sectools.tw', W / 2, 1318)", "g.fillText('More free tools · Sectools.tw', W / 2, 1318)", "g.fillText('便利な無料ツール · Sectools.tw', W / 2, 1318)"),
     # --- share text ---
@@ -186,13 +201,13 @@ STRINGS = [
 SEO = {
     'en': {
         'title': 'Roadster Rush – Free 3D Highway Racing Game Online',
-        'desc': 'Race along Taiwan’s coast in a free 3D browser game. Fly over traffic, chase neon gates for 60 seconds or let the car drive itself. Play on mobile or PC.',
+        'desc': 'Play a free 3D highway game on mobile or PC. Dodge traffic, try a 60s Sprint, fly through rings in Night Run or watch the coast roll by on autopilot.',
         'og_alt': 'Roadster Rush gameplay with an electric sports car on a coastal bridge at sunset',
         'locale': 'en_US', 'in_lang': 'en', 'currency': 'USD', 'name': 'Roadster Rush',
     },
     'ja': {
         'title': 'Roadster Rush｜無料3Dレースゲーム・スマホとPCのブラウザで遊べる',
-        'desc': '台湾の西海岸を電動スポーツカーで駆け抜ける無料3Dブラウザレースゲーム。ジェットで車列を飛び越え、ニアミスでコンボをつなごう。エンドレス、60秒スプリント、自動運転で景色を眺めるのんびりドライブの3モード。スマホ・PC対応、ダウンロード不要。',
+        'desc': '台湾の西海岸を電動スポーツカーで駆け抜ける無料3Dブラウザレースゲーム。ジェットで車列を飛び越え、ニアミスでコンボをつなごう。エンドレス、60秒スプリント、夜の2 kmでリングを集めるナイトラン、自動運転で景色を楽しむのんびりドライブの4モード。スマホ・PC対応、ダウンロード不要。',
         'og_alt': '夕暮れの海上橋を走る電動スポーツカーと Roadster Rush のゲーム画面',
         'locale': 'ja_JP', 'in_lang': 'ja', 'currency': 'JPY', 'name': 'Roadster Rush',
     },
@@ -202,9 +217,10 @@ ABOUT = {
     'en': '''
     <h2 id="aboutTitle">How to play Roadster Rush</h2>
     <p>Drive a Tesla Roadster–inspired electric sports car from sunset into the night on a bridge inspired by Taiwan’s West Coast Expressway. This free 3D racing game runs in your phone or desktop browser with no download or sign-up.</p>
-    <h3>Endless or 60s Sprint?</h3>
+    <h3>Which race should I try?</h3>
     <p><b>Endless</b> has no time limit. After the first kilometre, look for cars marked BAD DRIVER. They can cut in or brake without warning. Watch for oncoming traffic after 3 km.</p>
-    <p>In <b>60s Sprint</b>, the clock starts at GO. Drive through a cyan gate near ground level for 500 base points and a fresh combo timer. A crash ends your run early. Each mode saves its own top five scores. Paints and achievements carry across both. <a href="guide.html#sprint">Plan your first sprint</a>.</p>
+    <p>In <b>60s Sprint</b>, the clock starts at GO. Drive through a cyan gate near ground level for 500 base points and a fresh combo timer. A crash ends your run early. Each mode saves its own top five scores. Paints carry over to every mode. <a href="guide.html#sprint">Plan your first sprint</a>.</p>
+    <p>Practice flying without traffic in <b>Night Run</b>. Stay low for blue rings and hold JET to reach gold ones. Collect all eight on the 2 km course for Aurora Violet paint. A faster time breaks a tie on rings. <a href="night.html">See the lane map and takeoff cues</a>.</p>
     <h3>Chill Drive: sit back and watch</h3>
     <p>Pick <b>Chill Drive</b> when you would rather not race. The car drives itself while the camera moves between the roadside, the sea and the air. Sunset turns to starlight and then to daylight, with lo-fi music playing. There is no score and no crashing, so you can leave it running while you work or study. <a href="chill.html">See the cameras and controls</a>.</p>
     <h3>Phone and keyboard controls</h3>
@@ -222,9 +238,10 @@ ABOUT = {
     'ja': '''
     <h2 id="aboutTitle">Roadster Rush の遊び方</h2>
     <p>台湾の西濱快速公路をモチーフにした海上橋が舞台の無料 3D レースゲームです。テスラ・ロードスター風の電動スポーツカーで、夕暮れから星空の下へ。登録もダウンロードも不要で、スマホや PC のブラウザですぐ遊べます。</p>
-    <h3>エンドレスと 60 秒スプリント</h3>
+    <h3>3 つのモードの違いは？</h3>
     <p><b>エンドレス</b>には制限時間がありません。1 km を過ぎたら「危険運転」マークの車に注意。急な割り込みや急ブレーキに加え、3 km からは逆走車も現れます。</p>
     <p><b>60 秒スプリント</b>では GO と同時に計測開始。地面に沿って水色のゲートをくぐると基本点 500 点が入り、コンボもつながります。クラッシュした時点で終了です。上位 5 件の記録はモード別で、ボディカラーと実績は共通です。<a href="guide.html#sprint">ゲートで稼ぐコツ</a></p>
+    <p><b>ナイトラン</b>は他の車がいない 2 km のコース。地上で青いリングを拾い、JET を長押しして金色のリングに飛び込みます。リングの数が同じならタイムで勝負。1 回で全 8 個集めるとオーロラパープルが手に入ります。<a href="night.html">車線と離陸のタイミングを確認</a></p>
     <h3>のんびりドライブで景色を眺める</h3>
     <p>競争に疲れたら<b>のんびりドライブ</b>へ。車は自動運転で走り、カメラは道路脇、海上、上空へと切り替わります。夕暮れから星空、そして昼へと空が移り変わり、BGM はローファイ。得点もクラッシュもないので、作業中や勉強中に流しておけます。<a href="chill.html">カメラと操作方法を見る</a></p>
     <h3>スマホとキーボードの操作方法</h3>
@@ -257,7 +274,11 @@ def seo_block(lang):
     {{
       "@type": ["VideoGame", "WebApplication"],
       "@id": "{url}#game",
-      "subjectOf": {{ "@type": "Article", "url": "{url}guide.html" }},
+      "subjectOf": [
+        {{ "@type": "Article", "url": "{url}guide.html" }},
+        {{ "@type": "Article", "url": "{url}chill.html" }},
+        {{ "@type": "Article", "url": "{url}night.html" }}
+      ],
       "name": "{d['name']}",
       "url": "{url}",
       "image": "{SITE}/og.jpg",
@@ -269,8 +290,8 @@ def seo_block(lang):
       "inLanguage": "{d['in_lang']}",
       "isAccessibleForFree": true,
       "datePublished": "2026-10-29",
-      "dateModified": "2026-12-23",
-      "screenshot": ["{SITE}/sprint.jpg", "{SITE}/chill.jpg"],
+      "dateModified": "2026-12-29",
+      "screenshot": ["{SITE}/sprint.jpg", "{SITE}/night.jpg", "{SITE}/chill.jpg"],
       "playMode": "https://schema.org/SinglePlayer",
       "offers": {{ "@type": "Offer", "price": "0", "priceCurrency": "{d['currency']}" }},
       "publisher": {{ "@type": "Organization", "name": "Sectools.tw", "url": "https://sectools.tw" }}
@@ -308,6 +329,8 @@ def seo_block(lang):
 def build(src, lang):
     col = {'en': 1, 'ja': 2}[lang]
     out = src.replace('<html lang="zh-Hant">', f'<html lang="{lang}">', 1)
+    for script in ('night.js', 'harbor.js'):
+        out = out.replace(f"from './{script}'", f"from '../{script}'")
     # Keep fragment links and guide links local to the current language.
     out = out.replace('href="./"', 'href="../"')
     for path in ('icon.svg', 'apple-touch-icon.png', 'manifest.webmanifest', 'en/', 'ja/'):
@@ -331,8 +354,15 @@ def main():
     for lang in ('en', 'ja'):
         os.makedirs(os.path.join(ROOT, lang), exist_ok=True)
         path = os.path.join(ROOT, lang, 'index.html')
+        output = build(src, lang)
         with open(path, 'w', encoding='utf-8') as f:
-            f.write(build(src, lang))
+            f.write(output)
+        print('wrote', os.path.relpath(path, ROOT))
+    for lang, (prefix, _, _) in night['LANGS'].items():
+        path = os.path.join(ROOT, prefix, 'night.html')
+        output = night['build'](lang, SITE)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(output)
         print('wrote', os.path.relpath(path, ROOT))
 
 

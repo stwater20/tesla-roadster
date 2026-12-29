@@ -1,6 +1,6 @@
 # Roadster Rush 極速電能狂飆 🏎️⚡
 
-免費 3D 網頁賽車遊戲。在台 61 線西濱快速公路風格的海岸大橋上，駕駛電動超跑擦身超車、噴射飛行，挑戰無盡模式或 60 秒衝刺，也能切到休閒兜風，掛著看風景。
+免費 3D 網頁賽車遊戲。在台 61 線西濱快速公路風格的海岸大橋上，駕駛電動超跑擦身超車、噴射飛行，挑戰無盡模式、60 秒衝刺或 2 公里霓虹夜航，也能切到休閒兜風，掛著看風景。
 
 **▶ 立即遊玩：<https://tesla-roadster.sectools.tw/>**　｜　📖 [完整攻略](https://tesla-roadster.sectools.tw/guide.html)
 
@@ -12,8 +12,9 @@
 
 - **無盡模式**沒有時間限制。跑過 1 公里開始遇到三寶，3 公里後留意逆向車。
 - **[60 秒衝刺](https://tesla-roadster.sectools.tw/#sprint)** 從 GO 計時，暫停與恢復倒數不扣秒。第一道光門在 160 公尺，之後每 300 公尺換一條車道。穿門拿 500 基礎分並延續連擊。撞車會提早結算。
-- **[休閒兜風](https://tesla-roadster.sectools.tw/#chill)** 由車子自動駕駛，沒有分數和撞車。六種鏡頭（C）、日夜循環（T）、全螢幕（F），拖曳可環繞車子。詳見[介紹頁](https://tesla-roadster.sectools.tw/chill.html)。
-- 無盡與衝刺的最高分與前五名分開存在目前瀏覽器，原有紀錄保留在無盡模式。車色和成就共用。
+- **[霓虹夜航](https://tesla-roadster.sectools.tw/#night)** 在無車流的海灣大橋上飛行集環。藍環貼地，金環起飛，單趟 8 環解鎖極光紫。排行榜先比環數，同環數比完賽時間。[查看車道與起飛距離試算](https://tesla-roadster.sectools.tw/night.html)
+- **[休閒兜風](https://tesla-roadster.sectools.tw/#chill)** 由車子自動駕駛，沒有分數和撞車。六種鏡頭（C）、日夜循環（T）、全螢幕（F），拖曳可環繞車子。可[從海灣夜景開始](https://tesla-roadster.sectools.tw/#chill-night)。詳見[介紹頁](https://tesla-roadster.sectools.tw/chill.html)。
+- 三種競速模式各自保留本機前五名，原有紀錄保留在無盡模式。車色和成就共用。
 
 ## 玩法
 
@@ -23,10 +24,10 @@
 | 🚀 噴射推進器（飛起來！） | ↑、W 或 J | 左下角 JET 按鈕 |
 | BOOST 加速 | Space 或 Shift | 右下角 BOOST 按鈕 |
 | 煞車 | ↓ 或 S | — |
-| 空中翻滾 | 飛起來時按 ← → | 飛起來時按住左 / 右 |
+| 空中翻滾（無盡與衝刺） | 飛起來時按 ← → | 飛起來時按住左 / 右 |
 | 暫停 / 靜音 | P / M | 右上角按鈕 |
 
-## 得分
+## 無盡與衝刺得分
 
 - **NEAR MISS / SUPER CLOSE**：高速貼近其他車輛超車
 - **COMBO**：金色計時條顯示剩餘時間。4 秒內接下一招可提高倍數，擦撞護欄會中斷
@@ -35,28 +36,30 @@
 - **閃過三寶**：後段出現頭頂「三寶」標誌的車（龜速占內線、突然切入、急煞、蛇行、3 km 後還有逆向車），閃過分數加倍
 - **FLIGHT**：按住噴射推進器懸浮飛行（致敬 Roadster 的 SpaceX 套件），飛越車流；燃料在地面自動回充，擦身超車也會補充
 
-首次進入無盡模式會播放開場特技，可點擊略過。衝刺模式直接進入倒數。
+首次進入無盡模式會播放開場特技，可點擊略過。衝刺和夜航模式直接進入倒數。夜航可在空中轉向，放開 JET 會自動扶正。
 
 10 個成就可在開始畫面查看；最佳紀錄達標可解鎖車色（烈焰紅、午夜黑、深海藍、香檳金、星際銀），遊戲結束可分享或下載成績圖。
 
 ## 技術
 
-- 單一檔案 `index.html`，使用 [Three.js](https://threejs.org/) r160（CDN 載入）
-- 程式化生成道路、場景、車輛與音效（Web Audio），無外部素材
+- 遊戲主程式 `index.html`、夜航路線 `night.js` 和海灣光影 `harbor.js` 使用 [Three.js](https://threejs.org/) r160（CDN 載入）
+- 道路、橋梁、車輛與音效（Web Audio）由程式生成。海灣夜景使用 AI 生成的虛構城市全景 `harbor.jpg`，搭配動態水面、車燈及濕地反光。
 - Sky 大氣散射、PMREM 環境反射、陰影、Bloom 光暈
 - PWA：可「加入主畫面」全螢幕遊玩
 - 低效能裝置自動切換流暢模式，右上角可手動切換 HD / SD。SD 會停用擴散光環和第二層光軌，設定也可關閉震動與閃光。
 
-本機測試：直接用瀏覽器開啟 `index.html` 即可（需要網路載入 Three.js 與字型）。
+在專案根目錄執行 `python3 -m http.server 8000 --bind 127.0.0.1`，瀏覽 [本機首頁](http://127.0.0.1:8000/)。瀏覽器需能連上 Three.js 與字型服務。
 
 ### 多語系
 
-`index.html`（繁中）是唯一的原始檔，`en/index.html` 與 `ja/index.html` 由腳本產生，**不要直接改**。修改遊戲後執行：
+`index.html`（繁中）是首頁翻譯來源，`en/index.html` 與 `ja/index.html` 由腳本產生，**不要直接改**。修改遊戲後執行：
 
 ```bash
 python3 build-i18n.py
 python3 check-site.py
 ```
+
+夜航攻略的三語文字在 `night-guide.py`，建置時從 `night.js` 讀取路線和起飛提示秒數並產生三頁 `night.html`。修改賽道時請一併核對每環的操作提示。可用 `/#night`、`/#chill-night` 測試夜航與夜間兜風，並用 `/night.html#ring8` 確認漏環連結。
 
 新增或改寫介面文字時，要同步更新 `build-i18n.py` 裡的 `STRINGS` 翻譯表；找不到原文時腳本會直接報錯，避免漏翻。攻略頁 `guide.html` 與休閒兜風介紹頁 `chill.html`（以及 `en/`、`ja/` 下的同名檔案）為各自獨立的內容頁，共用 `guide.css`。修改內容後記得同步更新該頁的 `dateModified` 與 `sitemap.xml` 的 `lastmod`。
 
@@ -68,7 +71,7 @@ python3 check-site.py
 | [Highway Hesi](https://www.highwayhesi.com/) | 首頁可直接閱讀計分、裝置操作與各模式規則。本站把玩法放在遊戲下方，連到同語言的攻略段落。 |
 | [Drive Mad](https://poki.com/en/g/drive-mad) | 限時目標有可見的倒數條，失敗後能快速重試。本站用金色時間條顯示連擊窗口，重試保留所選模式。 |
 
-部署後可在 Search Console 比較前後各 28 天，依語言與裝置分開看首頁和攻略的曝光、點擊與點閱率。首頁關注「免費 3D 網頁賽車」「highway racing game」「ブラウザ レースゲーム」，攻略關注光門、噴射和連擊相關查詢，休閒兜風頁關注「看風景 開車遊戲」「relaxing driving game」「癒し ドライブゲーム」。
+部署後可在 Search Console 比較前後各 28 天，依語言與裝置分開看首頁和攻略的曝光、點擊與點閱率。首頁關注「免費 3D 網頁賽車」「highway racing game」「ブラウザ レースゲーム」，攻略關注光門、噴射和連擊相關查詢，夜航頁關注光環路線、JET 起飛時機和車色解鎖，休閒兜風頁關注「看風景 開車遊戲」「relaxing driving game」「癒し ドライブゲーム」。
 
 ---
 
